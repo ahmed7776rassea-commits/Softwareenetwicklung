@@ -1,0 +1,6 @@
+@Materialien_Datenbank.Server_HostAddress = http://localhost:5153
+
+GET {{Materialien_Datenbank.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
