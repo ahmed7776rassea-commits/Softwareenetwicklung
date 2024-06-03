@@ -1,4 +1,4 @@
-# User-specific files
+﻿# User-specific files
 *.suo
 *.user
 *.userosscache
@@ -20,6 +20,7 @@ bld/
 
 # Visual Studio 2015 cache/options directory
 .vs/
+
 
 # MSTest test Results
 [Tt]est[Rr]esult*/
