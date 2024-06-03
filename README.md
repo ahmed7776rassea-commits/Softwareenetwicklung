@@ -1,0 +1,1 @@
+Dieses Projekt ist eine Webanwendung, die mit ASP.NET, Vue.js und MariaDB entwickelt wurde. Es ermöglicht die Verwaltung von Materialien und Datenbanken für Nachhaltigkeitsplattformen.
