@@ -10,6 +10,5 @@
   </PropertyGroup>
   <ItemGroup>
     <Folder Include=".vscode\" />
-    <Folder Include=".vscode\" />
   </ItemGroup>
 </Project>
