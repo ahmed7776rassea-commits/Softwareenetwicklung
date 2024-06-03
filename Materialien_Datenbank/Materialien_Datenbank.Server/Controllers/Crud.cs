@@ -1,5 +1,8 @@
 ﻿using Materialien_Datenbank.Server.Model;
 using Microsoft.EntityFrameworkCore;
+using System.Linq; // Importiere das System.Linq-Namespace für LINQ-Abfragen
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Materialien_Datenbank.Server.Controllers
 {
@@ -11,6 +14,19 @@ namespace Materialien_Datenbank.Server.Controllers
         {
             _context = context;
         }
+
+        // Methode zum Abrufen von Materialien basierend auf einem Suchkriterium
+        public async Task<List<Materiallien>> SearchAsync(string searchTerm)
+        {
+            // Verwende LINQ-Abfrage, um nach Materialien zu suchen, die das Suchkriterium enthalten
+            var materials = await _context.Materialliens
+                .Where(m => m.Name.Contains(searchTerm)) // Beispiel: Suche nach Materialnamen
+                .ToListAsync();
+
+            return materials;
+        }
+
+        // CRUD-Methoden
 
         public async Task<Materiallien?> GetByIdAsync(int id)
         {
