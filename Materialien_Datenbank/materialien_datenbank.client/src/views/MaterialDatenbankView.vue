@@ -13,13 +13,11 @@
           <thead>
             <tr>
               <th>Name</th>
-              <th>Beschreibung</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="material in filteredMaterials" :key="material.id" @click="goToHello(material.id)">
+            <tr v-for="material in filteredMaterials" :key="material.id" @click="goToDetails(material.id)">
               <td>{{ material.name }}</td>
-              <td>{{ material.description }}</td>
             </tr>
           </tbody>
         </table>
@@ -38,9 +36,9 @@ export default {
     return {
       searchQuery: '',
       materials: [
-        { id: 1, name: 'Material A', description: 'Beschreibung von Material A' },
-        { id: 2, name: 'Material B', description: 'Beschreibung von Material B' },
-        { id: 3, name: 'Material C', description: 'Beschreibung von Material C' }
+        { id: 1, name: 'Holz' },
+        { id: 2, name: 'Metall' },
+        { id: 3, name: 'Kunststoff' }
       ]
     };
   },
@@ -52,8 +50,8 @@ export default {
     }
   },
   methods: {
-    goToHello(materialId) {
-      this.$router.push(`/hello?materialId=${materialId}`);
+    goToDetails(materialId) {
+      this.$router.push(`/material-details?materialId=${materialId}`);
     }
   }
 };
