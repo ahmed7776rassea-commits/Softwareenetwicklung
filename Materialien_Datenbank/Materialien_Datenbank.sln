@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Materialien_Datenbank.Serve
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "materialien_datenbank.client", "materialien_datenbank.client\materialien_datenbank.client.esproj", "{14A84C1A-8166-43E2-95B5-A8D19BD8C48C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Materialien_Datenban.test", "Materialien_Datenban.test\Materialien_Datenban.test.csproj", "{FE6A91DE-6FB1-4E2C-81B4-25CCB98D22B4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{14A84C1A-8166-43E2-95B5-A8D19BD8C48C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14A84C1A-8166-43E2-95B5-A8D19BD8C48C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{14A84C1A-8166-43E2-95B5-A8D19BD8C48C}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{FE6A91DE-6FB1-4E2C-81B4-25CCB98D22B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE6A91DE-6FB1-4E2C-81B4-25CCB98D22B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE6A91DE-6FB1-4E2C-81B4-25CCB98D22B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE6A91DE-6FB1-4E2C-81B4-25CCB98D22B4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
