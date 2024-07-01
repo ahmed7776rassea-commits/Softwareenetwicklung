@@ -11,7 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<MateriallienContext>(
+builder.Services.AddDbContext<nachhaltigkeit_materialdatenbankContext>(
     options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
 );
