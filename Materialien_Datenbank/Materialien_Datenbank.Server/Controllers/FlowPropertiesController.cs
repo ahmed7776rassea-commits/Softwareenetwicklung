@@ -1,102 +1,78 @@
-﻿using Materialien_Datenbank.Server.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NachhaltigkeitMaterialdatenbank.Data;
+using NachhaltigkeitMaterialdatenbank.Models;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Materialien_Datenbank.Server.Controllers
+namespace NachhaltigkeitMaterialdatenbank.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class FlowPropertiesController : ControllerBase
     {
-        private readonly nachhaltigkeit_materialdatenbankContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public FlowPropertiesController(nachhaltigkeit_materialdatenbankContext context)
+        public FlowPropertiesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // GET: api/FlowProperties
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<FlowProperties>>> GetFlowProperties()
+        public async Task<ActionResult<IEnumerable<FlowProperty>>> GetFlowProperties()
         {
-            return await _context.FlowProperties.ToListAsync();
-        }
-
-        // GET: api/FlowProperties/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<FlowProperties>> GetFlowProperties(string id)
-        {
-            var flowProperties = await _context.FlowProperties.FindAsync(id);
-
-            if (flowProperties == null)
-            {
-                return NotFound();
-            }
-
-            return flowProperties;
-        }
-
-        // POST: api/FlowProperties
-        [HttpPost]
-        public async Task<ActionResult<FlowProperties>> PostFlowProperties(FlowProperties flowProperties)
-        {
-            _context.FlowProperties.Add(flowProperties);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetFlowProperties", new { id = flowProperties.UUID }, flowProperties);
-        }
-
-        // PUT: api/FlowProperties/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutFlowProperties(string id, FlowProperties flowProperties)
-        {
-            if (id != flowProperties.UUID)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(flowProperties).State = EntityState.Modified;
-
             try
             {
-                await _context.SaveChangesAsync();
+                var flowProperties = await _context.FlowProperties.ToListAsync();
+                return Ok(flowProperties);
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Exception ex)
             {
-                if (!FlowPropertiesExists(id))
+                Console.WriteLine("Error fetching flow properties: " + ex.Message);
+                return StatusCode(500, "Internal server error");
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<FlowProperty>> GetFlowProperty(string id)
+        {
+            try
+            {
+                var flowProperty = await _context.FlowProperties.FindAsync(id);
+                if (flowProperty == null)
                 {
+                    Console.WriteLine($"Flow property with ID {id} not found.");
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+                return Ok(flowProperty);
             }
-
-            return NoContent();
-        }
-
-        // DELETE: api/FlowProperties/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFlowProperties(string id)
-        {
-            var flowProperties = await _context.FlowProperties.FindAsync(id);
-            if (flowProperties == null)
+            catch (Exception ex)
             {
-                return NotFound();
+                Console.WriteLine("Error fetching flow property: " + ex.Message);
+                return StatusCode(500, "Internal server error");
             }
-
-            _context.FlowProperties.Remove(flowProperties);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
 
-        private bool FlowPropertiesExists(string id)
+        [HttpPost]
+        public async Task<ActionResult<FlowProperty>> CreateFlowProperty([FromBody] FlowProperty flowProperty)
         {
-            return _context.FlowProperties.Any(e => e.UUID == id);
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    flowProperty.UUID = Guid.NewGuid().ToString();
+                    _context.FlowProperties.Add(flowProperty);
+                    await _context.SaveChangesAsync();
+                    return CreatedAtAction(nameof(GetFlowProperty), new { id = flowProperty.UUID }, flowProperty);
+                }
+                return BadRequest(ModelState);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error creating flow property: " + ex.Message);
+                return StatusCode(500, "Internal server error");
+            }
         }
     }
 }

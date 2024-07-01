@@ -1,102 +1,81 @@
-﻿using Materialien_Datenbank.Server.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NachhaltigkeitMaterialdatenbank.Data;
+using NachhaltigkeitMaterialdatenbank.Models;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Materialien_Datenbank.Server.Controllers
+namespace NachhaltigkeitMaterialdatenbank.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class FlowsController : ControllerBase
     {
-        private readonly nachhaltigkeit_materialdatenbankContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public FlowsController(nachhaltigkeit_materialdatenbankContext context)
+        public FlowsController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // GET: api/Flows
+        // GET: api/flows
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Flows>>> GetFlows()
+        public async Task<ActionResult<IEnumerable<Flow>>> GetFlows()
         {
-            return await _context.Flows.ToListAsync();
-        }
-
-        // GET: api/Flows/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Flows>> GetFlows(string id)
-        {
-            var flows = await _context.Flows.FindAsync(id);
-
-            if (flows == null)
-            {
-                return NotFound();
-            }
-
-            return flows;
-        }
-
-        // POST: api/Flows
-        [HttpPost]
-        public async Task<ActionResult<Flows>> PostFlows(Flows flows)
-        {
-            _context.Flows.Add(flows);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetFlows", new { id = flows.FLOW_uuid }, flows);
-        }
-
-        // PUT: api/Flows/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutFlows(string id, Flows flows)
-        {
-            if (id != flows.FLOW_uuid)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(flows).State = EntityState.Modified;
-
             try
             {
-                await _context.SaveChangesAsync();
+                var flows = await _context.Flows.ToListAsync();
+                return Ok(flows);
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Exception ex)
             {
-                if (!FlowsExists(id))
+                Console.WriteLine("Error fetching flows: " + ex.Message);
+                return StatusCode(500, "Internal server error");
+            }
+        }
+
+        // GET: api/flows/{id}
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Flow>> GetFlow(string id)
+        {
+            try
+            {
+                var flow = await _context.Flows.FindAsync(id);
+                if (flow == null)
                 {
+                    Console.WriteLine($"Flow with ID {id} not found.");
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+                return Ok(flow);
             }
-
-            return NoContent();
-        }
-
-        // DELETE: api/Flows/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFlows(string id)
-        {
-            var flows = await _context.Flows.FindAsync(id);
-            if (flows == null)
+            catch (Exception ex)
             {
-                return NotFound();
+                Console.WriteLine("Error fetching flow: " + ex.Message);
+                return StatusCode(500, "Internal server error");
             }
-
-            _context.Flows.Remove(flows);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
 
-        private bool FlowsExists(string id)
+        // POST: api/flows
+        [HttpPost]
+        public async Task<ActionResult<Flow>> CreateFlow([FromBody] Flow flow)
         {
-            return _context.Flows.Any(e => e.FLOW_uuid == id);
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    flow.FLOW_uuid = Guid.NewGuid().ToString();
+                    _context.Flows.Add(flow);
+                    await _context.SaveChangesAsync();
+                    return CreatedAtAction(nameof(GetFlow), new { id = flow.FLOW_uuid }, flow);
+                }
+                return BadRequest(ModelState);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error creating flow: " + ex.Message);
+                return StatusCode(500, "Internal server error");
+            }
         }
     }
 }
