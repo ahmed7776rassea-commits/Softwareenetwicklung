@@ -1,44 +1,71 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
-using Materialien_Datenbank.Server.Model;
+using Microsoft.OpenApi.Models;
+using NachhaltigekitMaterialdatenbank.Data;
+using System;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseMySql(
+        connectionString,
+        new MySqlServerVersion(new Version(10, 5, 9)))); // Version Ihrer MariaDB
+
 builder.Services.AddControllers();
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<nachhaltigkeit_materialdatenbankContext>(
-    options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
-);
+// Add Swagger services
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "NachhaltigekitMaterialdatenbank", Version = "v1" });
+});
+
 var app = builder.Build();
-
-// Serve default files (like index.html)
-app.UseDefaultFiles();
-// Serve static files (like CSS, JS, images)
-app.UseStaticFiles();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
-// Enable authorization middleware (if you have any authorization setup)
+app.UseRouting();
+
+app.UseCors("CorsPolicy"); // Add CORS middleware
+
 app.UseAuthorization();
 
-// Map controller routes
+// Enable middleware to serve generated Swagger as a JSON endpoint.
+app.UseSwagger();
+
+// Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
+// specifying the Swagger JSON endpoint.
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "NachhaltigekitMaterialdatenbank v1");
+    c.RoutePrefix = string.Empty; // Serve Swagger UI at the app's root
+});
+
 app.MapControllers();
 
-// Fallback to index.html for SPA routing
-app.MapFallbackToFile("/index.html");
-
-// Run the application
 app.Run();

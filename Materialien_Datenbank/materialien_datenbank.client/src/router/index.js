@@ -1,22 +1,29 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import MaterialDatenbankView from '@/views/MaterialDatenbankView.vue';
-import MaterialDetailsView from '@/views/MaterialDetailsView.vue';
+import FlowsList from '../components/FlowsList.vue';
+import AddNewFlow from '../components/AddNewFlow.vue';
+import LciaWerte from '../components/LciaWerte.vue';
 
 const routes = [
   {
     path: '/',
-    name: 'MaterialDatenbank',
-    component: MaterialDatenbankView
+    name: 'FlowsList',
+    component: FlowsList
   },
   {
-    path: '/material-details',
-    name: 'MaterialDetails',
-    component: MaterialDetailsView
+    path: '/add-new-flow',
+    name: 'AddNewFlow',
+    component: AddNewFlow
+  },
+  {
+    path: '/lcia-werte/:flowUuid',
+    name: 'LciaWerte',
+    component: LciaWerte,
+    props: true
   }
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(process.env.BASE_URL),
   routes
 });
 
