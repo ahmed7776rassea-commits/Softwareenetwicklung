@@ -3,7 +3,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using NachhaltigkeitMaterialdatenbank.Data;
+using NachhaltigekitMaterialdatenbank.Data;
 
 #nullable disable
 
@@ -19,7 +19,7 @@ namespace NachhaltigkeitMaterialdatenbank.Migrations
                 .HasAnnotation("ProductVersion", "6.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.Flow", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.Flow", b =>
                 {
                     b.Property<string>("FLOW_uuid")
                         .HasColumnType("varchar(255)");
@@ -53,194 +53,191 @@ namespace NachhaltigkeitMaterialdatenbank.Migrations
 
                     b.HasKey("FLOW_uuid");
 
-                    b.ToTable("flows", (string)null);
+                    b.ToTable("Flows");
                 });
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.FlowOther", b =>
-                {
-                    b.Property<string>("FlowUuid")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("FlowCasNumber")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowClass0")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowClass1")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowClass2")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowEcNumber")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowName")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowProperty")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowPropertyUnit")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("FlowVersion")
-                        .HasColumnType("longtext");
-
-                    b.HasKey("FlowUuid");
-
-                    b.ToTable("flowsother", (string)null);
-                });
-
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.FlowProperty", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.FlowProperty", b =>
                 {
                     b.Property<string>("UUID")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<string>("ClassificationCache")
+                    b.Property<string>("classification_cache")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("DefaultUnitCache")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("DefaultUnitGroupCache")
+                    b.Property<string>("defaultUnitGroup_cache")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<string>("NameCache")
+                    b.Property<string>("defaultUnit_cache")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("name_cache")
                         .HasColumnType("longtext");
 
                     b.HasKey("UUID");
 
-                    b.HasIndex("DefaultUnitGroupCache");
+                    b.HasIndex("defaultUnitGroup_cache");
 
-                    b.ToTable("flowproperties", (string)null);
+                    b.ToTable("FlowProperties");
                 });
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.LciaMethod", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.FlowsOther", b =>
                 {
-                    b.Property<string>("LciaMethodUuidEf31")
+                    b.Property<string>("FLOW_uuid")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<string>("LciaMethodDuration")
+                    b.Property<string>("FLOW_casnumber")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodImpactCategory")
+                    b.Property<string>("FLOW_class0")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodImpactIndicator")
+                    b.Property<string>("FLOW_class1")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodMethodology")
+                    b.Property<string>("FLOW_class2")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodName")
+                    b.Property<string>("FLOW_ecnumber")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodType")
+                    b.Property<string>("FLOW_name")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodVersion")
+                    b.Property<string>("FLOW_property")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodYear")
+                    b.Property<string>("FLOW_propertyUnit")
                         .HasColumnType("longtext");
 
-                    b.HasKey("LciaMethodUuidEf31");
+                    b.Property<string>("FLOW_version")
+                        .HasColumnType("longtext");
 
-                    b.ToTable("lciamethods", (string)null);
+                    b.HasKey("FLOW_uuid");
+
+                    b.ToTable("FlowsOther");
                 });
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.LciaMethodCf", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.LciaMethod", b =>
                 {
-                    b.Property<string>("FlowUuid")
+                    b.Property<string>("LCIAMethod_uuid_EF31")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<float?>("CfEf31")
+                    b.Property<string>("LCIAMehotd_impactIndicator")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_duration")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_impactCategory")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_methodology")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_name")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_type")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_version")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LCIAMethod_year")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("LCIAMethod_uuid_EF31");
+
+                    b.ToTable("LciaMethods");
+                });
+
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.LciaMethodCf", b =>
+                {
+                    b.Property<string>("FLOW_uuid")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("LCIAMethod_uuid_EF31")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<float?>("CF_EF31")
                         .HasColumnType("float");
 
-                    b.Property<string>("FlowClass0")
+                    b.Property<string>("FLOW_class0")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("FlowClass1")
+                    b.Property<string>("FLOW_class1")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("FlowClass2")
+                    b.Property<string>("FLOW_class2")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("FlowName")
+                    b.Property<string>("FLOW_name")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodDerivation")
+                    b.Property<string>("LCIAMethod_derivation")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodDirection")
+                    b.Property<string>("LCIAMethod_direction")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodLocation")
+                    b.Property<string>("LCIAMethod_location")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodName")
+                    b.Property<string>("LCIAMethod_name")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("LciaMethodUuidEf31")
-                        .HasColumnType("varchar(255)");
+                    b.HasKey("FLOW_uuid", "LCIAMethod_uuid_EF31");
 
-                    b.HasKey("FlowUuid");
+                    b.HasIndex("LCIAMethod_uuid_EF31");
 
-                    b.HasIndex("LciaMethodUuidEf31");
-
-                    b.ToTable("lciamethods_cf", (string)null);
+                    b.ToTable("LciaMethodsCf");
                 });
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.UnitGroup", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.UnitGroup", b =>
                 {
                     b.Property<string>("UUID")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<string>("ClassificationCache")
+                    b.Property<string>("classification_cache")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("NameCache")
+                    b.Property<string>("name_cache")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("ReferenceUnitCache")
+                    b.Property<string>("referenceUnit_cache")
                         .HasColumnType("longtext");
 
                     b.HasKey("UUID");
 
-                    b.ToTable("unitgroups", (string)null);
+                    b.ToTable("UnitGroups");
                 });
 
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.FlowProperty", b =>
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.FlowProperty", b =>
                 {
-                    b.HasOne("NachhaltigkeitMaterialdatenbank.Models.UnitGroup", "DefaultUnitGroup")
-                        .WithMany("FlowProperties")
-                        .HasForeignKey("DefaultUnitGroupCache");
-
-                    b.Navigation("DefaultUnitGroup");
-                });
-
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.LciaMethodCf", b =>
-                {
-                    b.HasOne("NachhaltigkeitMaterialdatenbank.Models.Flow", "Flow")
+                    b.HasOne("NachhaltigekitMaterialdatenbank.Models.UnitGroup", "UnitGroup")
                         .WithMany()
-                        .HasForeignKey("FlowUuid")
+                        .HasForeignKey("defaultUnitGroup_cache");
+
+                    b.Navigation("UnitGroup");
+                });
+
+            modelBuilder.Entity("NachhaltigekitMaterialdatenbank.Models.LciaMethodCf", b =>
+                {
+                    b.HasOne("NachhaltigekitMaterialdatenbank.Models.Flow", "Flow")
+                        .WithMany()
+                        .HasForeignKey("FLOW_uuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("NachhaltigkeitMaterialdatenbank.Models.LciaMethod", "LciaMethod")
+                    b.HasOne("NachhaltigekitMaterialdatenbank.Models.LciaMethod", "LciaMethod")
                         .WithMany()
-                        .HasForeignKey("LciaMethodUuidEf31");
+                        .HasForeignKey("LCIAMethod_uuid_EF31")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Flow");
 
                     b.Navigation("LciaMethod");
-                });
-
-            modelBuilder.Entity("NachhaltigkeitMaterialdatenbank.Models.UnitGroup", b =>
-                {
-                    b.Navigation("FlowProperties");
                 });
 #pragma warning restore 612, 618
         }

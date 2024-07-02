@@ -1,20 +1,16 @@
-using System;
-using System.ComponentModel.DataAnnotations;
-
-namespace NachhaltigkeitMaterialdatenbank.Models
+namespace NachhaltigekitMaterialdatenbank.Models
 {
-    public class FlowOther
+    public class FlowsOther
     {
-        [Key]
-        public string FlowUuid { get; set; }
-        public string FlowName { get; set; }
-        public string FlowCasNumber { get; set; }
-        public string FlowEcNumber { get; set; }
-        public string FlowClass0 { get; set; }
-        public string FlowClass1 { get; set; }
-        public string FlowClass2 { get; set; }
-        public string FlowProperty { get; set; }
-        public string FlowPropertyUnit { get; set; }
-        public string FlowVersion { get; set; }
+        public string FLOW_uuid { get; set; }
+        public string FLOW_name { get; set; }
+        public string FLOW_casnumber { get; set; }
+        public string FLOW_ecnumber { get; set; }
+        public string FLOW_class0 { get; set; }
+        public string FLOW_class1 { get; set; }
+        public string FLOW_class2 { get; set; }
+        public string FLOW_property { get; set; }
+        public string FLOW_propertyUnit { get; set; }
+        public string FLOW_version { get; set; }
     }
 }

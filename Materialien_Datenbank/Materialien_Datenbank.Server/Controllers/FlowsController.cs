@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NachhaltigkeitMaterialdatenbank.Data;
-using NachhaltigkeitMaterialdatenbank.Models;
+using NachhaltigekitMaterialdatenbank.Data;
+using NachhaltigekitMaterialdatenbank.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace NachhaltigkeitMaterialdatenbank.Controllers
+namespace NachhaltigekitMaterialdatenbank.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

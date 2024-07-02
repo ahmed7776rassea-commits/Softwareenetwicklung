@@ -1,17 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-
-namespace NachhaltigkeitMaterialdatenbank.Models
+namespace NachhaltigekitMaterialdatenbank.Models
 {
     public class UnitGroup
     {
-        [Key]
         public string UUID { get; set; }
-        public string ClassificationCache { get; set; }
-        public string NameCache { get; set; }
-        public string ReferenceUnitCache { get; set; }
-
-        public ICollection<FlowProperty> FlowProperties { get; set; }
+        public string classification_cache { get; set; }
+        public string name_cache { get; set; }
+        public string referenceUnit_cache { get; set; }
     }
 }

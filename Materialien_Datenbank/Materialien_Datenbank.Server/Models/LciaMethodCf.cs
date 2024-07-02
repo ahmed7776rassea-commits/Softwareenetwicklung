@@ -1,28 +1,25 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace NachhaltigkeitMaterialdatenbank.Models
+namespace NachhaltigekitMaterialdatenbank.Models
 {
     public class LciaMethodCf
     {
-        [Key]
-        public string FlowUuid { get; set; }
-        public string FlowName { get; set; }
-        public string LciaMethodUuidEf31 { get; set; }
-        public string LciaMethodName { get; set; }
-        public float? CfEf31 { get; set; }
-        public string LciaMethodLocation { get; set; }
-        public string FlowClass0 { get; set; }
-        public string FlowClass1 { get; set; }
-        public string FlowClass2 { get; set; }
-        public string LciaMethodDerivation { get; set; }
-        public string LciaMethodDirection { get; set; }
+        public string FLOW_uuid { get; set; }
+        public string FLOW_name { get; set; }
+        public string LCIAMethod_uuid_EF31 { get; set; }
+        public string LCIAMethod_name { get; set; }
+        public float? CF_EF31 { get; set; }
+        public string LCIAMethod_location { get; set; }
+        public string FLOW_class0 { get; set; }
+        public string FLOW_class1 { get; set; }
+        public string FLOW_class2 { get; set; }
+        public string LCIAMethod_derivation { get; set; }
+        public string LCIAMethod_direction { get; set; }
 
-        [ForeignKey("FlowUuid")]
+        [ForeignKey("FLOW_uuid")]
         public Flow Flow { get; set; }
-
-        [ForeignKey("LciaMethodUuidEf31")]
+        [ForeignKey("LCIAMethod_uuid_EF31")]
         public LciaMethod LciaMethod { get; set; }
     }
 }

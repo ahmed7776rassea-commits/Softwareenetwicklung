@@ -12,7 +12,7 @@ namespace NachhaltigkeitMaterialdatenbank.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "flows",
+                name: "Flows",
                 columns: table => new
                 {
                     FLOW_uuid = table.Column<string>(type: "varchar(255)", nullable: false)
@@ -38,188 +38,189 @@ namespace NachhaltigkeitMaterialdatenbank.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_flows", x => x.FLOW_uuid);
+                    table.PrimaryKey("PK_Flows", x => x.FLOW_uuid);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "flowsother",
+                name: "FlowsOther",
                 columns: table => new
                 {
-                    FlowUuid = table.Column<string>(type: "varchar(255)", nullable: false)
+                    FLOW_uuid = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowName = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_name = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowCasNumber = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_casnumber = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowEcNumber = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_ecnumber = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass0 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class0 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass1 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class1 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass2 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class2 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowProperty = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_property = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowPropertyUnit = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_propertyUnit = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowVersion = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_version = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_flowsother", x => x.FlowUuid);
+                    table.PrimaryKey("PK_FlowsOther", x => x.FLOW_uuid);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "lciamethods",
+                name: "LciaMethods",
                 columns: table => new
                 {
-                    LciaMethodUuidEf31 = table.Column<string>(type: "varchar(255)", nullable: false)
+                    LCIAMethod_uuid_EF31 = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodName = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_name = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodType = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_type = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodImpactIndicator = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMehotd_impactIndicator = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodImpactCategory = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_impactCategory = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodMethodology = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_methodology = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodDuration = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_duration = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodYear = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_year = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodVersion = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_version = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_lciamethods", x => x.LciaMethodUuidEf31);
+                    table.PrimaryKey("PK_LciaMethods", x => x.LCIAMethod_uuid_EF31);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "unitgroups",
+                name: "UnitGroups",
                 columns: table => new
                 {
                     UUID = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ClassificationCache = table.Column<string>(type: "longtext", nullable: true)
+                    classification_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    NameCache = table.Column<string>(type: "longtext", nullable: true)
+                    name_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ReferenceUnitCache = table.Column<string>(type: "longtext", nullable: true)
+                    referenceUnit_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_unitgroups", x => x.UUID);
+                    table.PrimaryKey("PK_UnitGroups", x => x.UUID);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "lciamethods_cf",
+                name: "LciaMethodsCf",
                 columns: table => new
                 {
-                    FlowUuid = table.Column<string>(type: "varchar(255)", nullable: false)
+                    FLOW_uuid = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowName = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_uuid_EF31 = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodUuidEf31 = table.Column<string>(type: "varchar(255)", nullable: true)
+                    FLOW_name = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodName = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_name = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    CfEf31 = table.Column<float>(type: "float", nullable: true),
-                    LciaMethodLocation = table.Column<string>(type: "longtext", nullable: true)
+                    CF_EF31 = table.Column<float>(type: "float", nullable: true),
+                    LCIAMethod_location = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass0 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class0 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass1 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class1 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    FlowClass2 = table.Column<string>(type: "longtext", nullable: true)
+                    FLOW_class2 = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodDerivation = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_derivation = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    LciaMethodDirection = table.Column<string>(type: "longtext", nullable: true)
+                    LCIAMethod_direction = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_lciamethods_cf", x => x.FlowUuid);
+                    table.PrimaryKey("PK_LciaMethodsCf", x => new { x.FLOW_uuid, x.LCIAMethod_uuid_EF31 });
                     table.ForeignKey(
-                        name: "FK_lciamethods_cf_flows_FlowUuid",
-                        column: x => x.FlowUuid,
-                        principalTable: "flows",
+                        name: "FK_LciaMethodsCf_Flows_FLOW_uuid",
+                        column: x => x.FLOW_uuid,
+                        principalTable: "Flows",
                         principalColumn: "FLOW_uuid",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_lciamethods_cf_lciamethods_LciaMethodUuidEf31",
-                        column: x => x.LciaMethodUuidEf31,
-                        principalTable: "lciamethods",
-                        principalColumn: "LciaMethodUuidEf31");
+                        name: "FK_LciaMethodsCf_LciaMethods_LCIAMethod_uuid_EF31",
+                        column: x => x.LCIAMethod_uuid_EF31,
+                        principalTable: "LciaMethods",
+                        principalColumn: "LCIAMethod_uuid_EF31",
+                        onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "flowproperties",
+                name: "FlowProperties",
                 columns: table => new
                 {
                     UUID = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ClassificationCache = table.Column<string>(type: "longtext", nullable: true)
+                    classification_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DefaultUnitCache = table.Column<string>(type: "longtext", nullable: true)
+                    defaultUnit_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DefaultUnitGroupCache = table.Column<string>(type: "varchar(255)", nullable: true)
+                    defaultUnitGroup_cache = table.Column<string>(type: "varchar(255)", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    NameCache = table.Column<string>(type: "longtext", nullable: true)
+                    name_cache = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_flowproperties", x => x.UUID);
+                    table.PrimaryKey("PK_FlowProperties", x => x.UUID);
                     table.ForeignKey(
-                        name: "FK_flowproperties_unitgroups_DefaultUnitGroupCache",
-                        column: x => x.DefaultUnitGroupCache,
-                        principalTable: "unitgroups",
+                        name: "FK_FlowProperties_UnitGroups_defaultUnitGroup_cache",
+                        column: x => x.defaultUnitGroup_cache,
+                        principalTable: "UnitGroups",
                         principalColumn: "UUID");
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
-                name: "IX_flowproperties_DefaultUnitGroupCache",
-                table: "flowproperties",
-                column: "DefaultUnitGroupCache");
+                name: "IX_FlowProperties_defaultUnitGroup_cache",
+                table: "FlowProperties",
+                column: "defaultUnitGroup_cache");
 
             migrationBuilder.CreateIndex(
-                name: "IX_lciamethods_cf_LciaMethodUuidEf31",
-                table: "lciamethods_cf",
-                column: "LciaMethodUuidEf31");
+                name: "IX_LciaMethodsCf_LCIAMethod_uuid_EF31",
+                table: "LciaMethodsCf",
+                column: "LCIAMethod_uuid_EF31");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "flowproperties");
+                name: "FlowProperties");
 
             migrationBuilder.DropTable(
-                name: "flowsother");
+                name: "FlowsOther");
 
             migrationBuilder.DropTable(
-                name: "lciamethods_cf");
+                name: "LciaMethodsCf");
 
             migrationBuilder.DropTable(
-                name: "unitgroups");
+                name: "UnitGroups");
 
             migrationBuilder.DropTable(
-                name: "flows");
+                name: "Flows");
 
             migrationBuilder.DropTable(
-                name: "lciamethods");
+                name: "LciaMethods");
         }
     }
 }

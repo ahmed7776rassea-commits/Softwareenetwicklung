@@ -3,17 +3,19 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-using NachhaltigkeitMaterialdatenbank.Data;
+using NachhaltigekitMaterialdatenbank.Data;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using System;
+using Microsoft.Extensions.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(
-        builder.Configuration.GetSection("ConnectionStrings:DefaultConnection").Value,
-        new MySqlServerVersion(new Version(8, 0, 23))));
+        connectionString,
+        new MySqlServerVersion(new Version(10, 5, 9)))); // Version Ihrer MariaDB
 
 builder.Services.AddControllers();
 
@@ -30,7 +32,7 @@ builder.Services.AddCors(options =>
 // Add Swagger services
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "NachhaltigkeitMaterialdatenbank", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "NachhaltigekitMaterialdatenbank", Version = "v1" });
 });
 
 var app = builder.Build();
@@ -62,7 +64,7 @@ app.UseSwagger();
 // specifying the Swagger JSON endpoint.
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "NachhaltigkeitMaterialdatenbank v1");
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "NachhaltigekitMaterialdatenbank v1");
     c.RoutePrefix = string.Empty; // Serve Swagger UI at the app's root
 });
 
