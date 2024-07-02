@@ -5,7 +5,7 @@
 	2. <Name2>
 	3. <Name3>
 
-* Team: <Teamnummer>Gruppe 17
+* Team: <Teamnummer>Gruppe 12
 * Semester: SS 2024
 
 ## Verwendung der Software
