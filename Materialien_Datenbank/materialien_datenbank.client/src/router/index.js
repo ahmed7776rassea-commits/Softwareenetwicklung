@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import FlowsList from '../components/FlowsList.vue';
 import AddNewFlow from '../components/AddNewFlow.vue';
+import LciaWerte from '../components/LciaWerte.vue';
 
 const routes = [
   {
@@ -12,6 +13,12 @@ const routes = [
     path: '/add-new-flow',
     name: 'AddNewFlow',
     component: AddNewFlow
+  },
+  {
+    path: '/lcia-werte/:flowUuid',
+    name: 'LciaWerte',
+    component: LciaWerte,
+    props: true
   }
 ];
 

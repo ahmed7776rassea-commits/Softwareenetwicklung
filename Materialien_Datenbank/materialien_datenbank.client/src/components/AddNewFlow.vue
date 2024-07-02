@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <header>
-      <h1>Neuen Flow hinzufügen</h1>
+      <h1>Add New Flow</h1>
     </header>
     <main>
       <form @submit.prevent="confirmSubmit">
@@ -10,25 +10,25 @@
           <input type="text" :id="field.name" v-model="flow[field.name]" :required="field.required" />
         </div>
         <div class="button-group">
-          <button type="submit">Speichern</button>
-          <button type="button" class="homepage-button" @click="goToHomepage">Zur Homepage</button>
+          <button type="submit">Save</button>
+          <button type="button" class="homepage-button" @click="goToHomepage">Homepage</button>
         </div>
       </form>
     </main>
     <footer class="footer">
-      <p>© 2024 Dein Unternehmen</p>
+      <p>© 2024 HTW TEAM 12</p>
     </footer>
 
-    <!-- Modal für Bestätigungsnachricht -->
+    <!-- Modal for Confirmation Message -->
     <div class="modal" v-if="showConfirmation">
       <div class="modal-content">
         <span class="close" @click="closeConfirmation">&times;</span>
         <p v-if="showSuccessMessage">{{ successMessage }}</p>
         <div v-else>
-          <p>Möchten Sie wirklich fortfahren?</p>
+          <p>Do you really want to proceed?</p>
           <div class="modal-buttons">
-            <button @click="submitForm">Ja</button>
-            <button @click="closeConfirmation">Abbrechen</button>
+            <button @click="submitForm">Yes</button>
+            <button @click="closeConfirmation">Cancel</button>
           </div>
         </div>
       </div>
@@ -44,13 +44,13 @@ export default {
     return {
       fields: [
         { name: 'FLOW_name', label: 'Flow Name', required: true },
-        { name: 'FLOW_casnumber', label: 'CAS-Nummer' },
-        { name: 'FLOW_ecnumber', label: 'EC-Nummer' },
-        { name: 'FLOW_class0', label: 'Klasse 0' },
-        { name: 'FLOW_class1', label: 'Klasse 1' },
-        { name: 'FLOW_class2', label: 'Klasse 2' },
-        { name: 'FLOW_property', label: 'Eigenschaft' },
-        { name: 'FLOW_propertyUnit', label: 'Einheit der Eigenschaft' },
+        { name: 'FLOW_casnumber', label: 'CAS Number' },
+        { name: 'FLOW_ecnumber', label: 'EC Number' },
+        { name: 'FLOW_class0', label: 'Category 0' },
+        { name: 'FLOW_class1', label: 'Category 1' },
+        { name: 'FLOW_class2', label: 'Category 2' },
+        { name: 'FLOW_property', label: 'Property' },
+        { name: 'FLOW_propertyUnit', label: 'Property Unit' },
         { name: 'FLOW_version', label: 'Version' }
       ],
       flow: {
@@ -86,7 +86,7 @@ export default {
     },
     async submitForm() {
       if (!this.flow.FLOW_name) {
-        alert('Bitte geben Sie einen Flow Namen ein.');
+        alert('Please enter a Flow Name.');
         this.closeConfirmation();
         return;
       }
@@ -100,12 +100,12 @@ export default {
           body: JSON.stringify(this.flow)
         });
         if (!response.ok) {
-          throw new Error(`Fehler: ${response.statusText}`);
+          throw new Error(`Error: ${response.statusText}`);
         }
         const data = await response.json();
-        console.log('Neuer Flow hinzugefügt:', data);
+        console.log('New Flow added:', data);
 
-        this.successMessage = 'Der Flow wurde erfolgreich gespeichert.';
+        this.successMessage = 'The flow has been successfully saved.';
         this.showSuccessMessage = true;
 
         setTimeout(() => {
@@ -125,8 +125,8 @@ export default {
         };
 
       } catch (error) {
-        console.error('Fehler beim Hinzufügen des Flows:', error);
-        alert(`Beim Speichern des Flows ist ein Fehler aufgetreten: ${error.message}`);
+        console.error('Error adding the flow:', error);
+        alert(`An error occurred while saving the flow: ${error.message}`);
         this.closeConfirmation();
       }
     },
@@ -219,7 +219,7 @@ button:hover {
   color: #777;
 }
 
-/* Stile für das Modal */
+/* Styles for the Modal */
 .modal {
   display: flex;
   justify-content: center;

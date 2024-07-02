@@ -4,9 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using NachhaltigekitMaterialdatenbank.Data;
-using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using System;
-using Microsoft.Extensions.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 

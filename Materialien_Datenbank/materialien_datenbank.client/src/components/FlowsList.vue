@@ -4,8 +4,7 @@
       <h1>Flows</h1>
     </header>
     <section class="search-section">
-      <input v-model="searchQuery" type="text" class="search-bar" placeholder="Search flows..." @input="filterFlows"
-        list="flow-names" />
+      <input v-model="searchQuery" type="text" class="search-bar" placeholder="Search flows..." @input="filterFlows" list="flow-names" />
       <datalist id="flow-names">
         <option v-for="flow in flows" :key="flow.FLOW_uuid" :value="flow.FLOW_name" />
       </datalist>
@@ -22,7 +21,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="flow in paginatedFlows" :key="flow.FLOW_uuid" @click="showFlowDetails(flow)">
+            <tr v-for="flow in paginatedFlows" :key="flow.FLOW_uuid" @click="loadFlowDetails(flow.FLOW_uuid)">
               <td class="material-name">{{ flow.FLOW_name }}</td>
             </tr>
           </tbody>
@@ -39,7 +38,7 @@
       </div>
     </main>
     <footer class="footer">
-      <p>© 2024 Dein Unternehmen</p>
+      <p>© 2024 HTW TEAM 12</p>
     </footer>
     <FlowDetailModal v-if="selectedFlow" :flow="selectedFlow" @close="selectedFlow = null" />
   </div>
@@ -124,8 +123,16 @@ export default {
       }
     };
 
-    const showFlowDetails = (flow) => {
-      selectedFlow.value = flow;
+    const loadFlowDetails = async (uuid) => {
+      try {
+        loading.value = true;
+        const response = await apiService.getFlow(uuid);
+        selectedFlow.value = response.data;
+      } catch (err) {
+        error.value = 'Fehler beim Laden der Flow-Details';
+      } finally {
+        loading.value = false;
+      }
     };
 
     const navigateToAddNewFlow = () => {
@@ -147,13 +154,15 @@ export default {
       filterFlows,
       nextPage,
       prevPage,
-      showFlowDetails,
+      loadFlowDetails,
       navigateToAddNewFlow,
       selectedFlow,
     };
   },
 };
 </script>
+
+
 
 <style scoped>
 .container {
