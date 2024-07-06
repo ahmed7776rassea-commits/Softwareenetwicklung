@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
+using System.Linq; // Für LINQ-Abfragen wie Where, Any
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace NachhaltigekitMaterialdatenbank.Controllers
@@ -19,29 +19,113 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             _context = context;
         }
 
-        // GET: api/LciaMethodsCf/{FLOW_uuid}
-        [HttpGet("{FLOW_uuid}")]
-        public async Task<ActionResult<IEnumerable<LciaMethodCf>>> GetLciaMethodsCf(string FLOW_uuid)
+        // GET: api/LciaMethodsCf
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<LciaMethodCf>>> GetLciaMethodsCf()
         {
-            var lciaMethodsCf = await _context.LciaMethodsCf
+            return await _context.LciaMethodsCf.ToListAsync();
+        }
+
+        // GET: api/LciaMethodsCf/ByFlow/5
+        [HttpGet("ByFlow/{flowUuid}")]
+        public async Task<ActionResult<IEnumerable<LciaMethodCf>>> GetLciaMethodsCfByFlow(string flowUuid)
+        {
+            if (string.IsNullOrEmpty(flowUuid))
+            {
+                return BadRequest("FLOW_uuid is required.");
+            }
+
+            var lciaMethodCfs = await _context.LciaMethodsCf
+                .Include(l => l.Flow)
                 .Include(l => l.LciaMethod)
-                .Where(l => l.FLOW_uuid == FLOW_uuid)
+                .Where(l => l.FLOW_uuid == flowUuid)
                 .ToListAsync();
 
-            if (lciaMethodsCf == null || lciaMethodsCf.Count == 0)
+            if (lciaMethodCfs == null || !lciaMethodCfs.Any())
             {
                 return NotFound();
             }
 
-            return Ok(lciaMethodsCf);
+            return Ok(lciaMethodCfs);
         }
 
-        // GET: api/LciaMethodsCf
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<LciaMethodCf>>> GetAllLciaMethodsCf()
+        // GET: api/LciaMethodsCf/5
+        [HttpGet("{flowUuid}/{lciaMethodUuid}")]
+        public async Task<ActionResult<LciaMethodCf>> GetLciaMethodCf(string flowUuid, string lciaMethodUuid)
         {
-            var lciaMethodsCf = await _context.LciaMethodsCf.ToListAsync();
-            return Ok(lciaMethodsCf);
+            var lciaMethodCf = await _context.LciaMethodsCf
+                .Where(l => l.FLOW_uuid == flowUuid && l.LCIAMethod_uuid_EF31 == lciaMethodUuid)
+                .FirstOrDefaultAsync();
+
+            if (lciaMethodCf == null)
+            {
+                return NotFound();
+            }
+
+            return lciaMethodCf;
+        }
+
+        // PUT: api/LciaMethodsCf/5
+        [HttpPut("{flowUuid}/{lciaMethodUuid}")]
+        public async Task<IActionResult> PutLciaMethodCf(string flowUuid, string lciaMethodUuid, LciaMethodCf lciaMethodCf)
+        {
+            if (flowUuid != lciaMethodCf.FLOW_uuid || lciaMethodUuid != lciaMethodCf.LCIAMethod_uuid_EF31)
+            {
+                return BadRequest();
+            }
+
+            _context.Entry(lciaMethodCf).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!LciaMethodCfExists(flowUuid, lciaMethodUuid))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
+        // POST: api/LciaMethodsCf
+        [HttpPost]
+        public async Task<ActionResult<LciaMethodCf>> PostLciaMethodCf(LciaMethodCf lciaMethodCf)
+        {
+            _context.LciaMethodsCf.Add(lciaMethodCf);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction("GetLciaMethodCf", new { flowUuid = lciaMethodCf.FLOW_uuid, lciaMethodUuid = lciaMethodCf.LCIAMethod_uuid_EF31 }, lciaMethodCf);
+        }
+
+        // DELETE: api/LciaMethodsCf/5
+        [HttpDelete("{flowUuid}/{lciaMethodUuid}")]
+        public async Task<IActionResult> DeleteLciaMethodCf(string flowUuid, string lciaMethodUuid)
+        {
+            var lciaMethodCf = await _context.LciaMethodsCf
+                .Where(l => l.FLOW_uuid == flowUuid && l.LCIAMethod_uuid_EF31 == lciaMethodUuid)
+                .FirstOrDefaultAsync();
+            if (lciaMethodCf == null)
+            {
+                return NotFound();
+            }
+
+            _context.LciaMethodsCf.Remove(lciaMethodCf);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        private bool LciaMethodCfExists(string flowUuid, string lciaMethodUuid)
+        {
+            return _context.LciaMethodsCf.Any(e => e.FLOW_uuid == flowUuid && e.LCIAMethod_uuid_EF31 == lciaMethodUuid);
         }
     }
 }

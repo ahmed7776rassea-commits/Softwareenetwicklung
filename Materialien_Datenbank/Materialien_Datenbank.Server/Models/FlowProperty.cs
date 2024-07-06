@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NachhaltigekitMaterialdatenbank.Models
 {
+    [Table("flowproperties")]
     public class FlowProperty
     {
         [Key]
