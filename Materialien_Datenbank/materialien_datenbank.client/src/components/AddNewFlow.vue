@@ -7,7 +7,8 @@
       <form @submit.prevent="confirmSubmit">
         <div class="form-group" v-for="field in fields" :key="field.name">
           <label :for="field.name">{{ field.label }}</label>
-          <input type="text" :id="field.name" v-model="flow[field.name]" :required="field.required" />
+          <input type="text" :id="field.name" v-model="flow[field.name]" :required="field.required"
+            @invalid="handleInvalid($event)" @input="clearInvalid($event)" />
         </div>
         <div class="button-group">
           <button type="submit">Save</button>
@@ -133,6 +134,12 @@ export default {
     closeConfirmation() {
       this.showConfirmation = false;
       this.showSuccessMessage = false;
+    },
+    handleInvalid(event) {
+      event.target.setCustomValidity('Please fill out this field.');
+    },
+    clearInvalid(event) {
+      event.target.setCustomValidity('');
     }
   }
 };

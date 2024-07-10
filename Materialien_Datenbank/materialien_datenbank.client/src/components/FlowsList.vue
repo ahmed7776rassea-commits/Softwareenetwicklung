@@ -33,6 +33,7 @@
         <div class="pagination" v-if="totalPages > 1">
           <button @click="prevPage" :disabled="currentPage === 1">Previous</button>
           <span>Page {{ currentPage }} of {{ totalPages }}</span>
+          <input type="number" v-model.number="gotoPageNumber" @keyup.enter="goToPage" min="1" :max="totalPages" placeholder="Page #"/>
           <button @click="nextPage" :disabled="currentPage === totalPages">Next</button>
         </div>
       </div>
@@ -63,6 +64,7 @@ export default {
     const currentPage = ref(1);
     const pageSize = 10;
     const selectedFlow = ref(null);
+    const gotoPageNumber = ref(null);
     const router = useRouter();
 
     const fetchFlows = async () => {
@@ -88,10 +90,16 @@ export default {
       }
     };
 
+    const isNormalName = (name) => {
+      return /^[a-zA-Z]/.test(name);
+    };
+
     const filteredFlows = computed(() => {
       const query = searchQuery.value.toLowerCase();
-      const startsWithQuery = flows.value.filter(flow => flow.FLOW_name.toLowerCase().startsWith(query));
-      const containsQuery = flows.value.filter(flow =>
+      const normalFlows = flows.value.filter(flow => isNormalName(flow.FLOW_name));
+      normalFlows.sort((a, b) => a.FLOW_name.localeCompare(b.FLOW_name));
+      const startsWithQuery = normalFlows.filter(flow => flow.FLOW_name.toLowerCase().startsWith(query));
+      const containsQuery = normalFlows.filter(flow =>
         !flow.FLOW_name.toLowerCase().startsWith(query) && flow.FLOW_name.toLowerCase().includes(query)
       );
       return [...new Set([...startsWithQuery, ...containsQuery])];
@@ -139,6 +147,14 @@ export default {
       router.push({ name: 'AddNewFlow' });
     };
 
+    const goToPage = () => {
+      if (gotoPageNumber.value >= 1 && gotoPageNumber.value <= totalPages.value) {
+        currentPage.value = gotoPageNumber.value;
+      } else {
+        alert(`Please enter a page number between 1 and ${totalPages.value}`);
+      }
+    };
+
     onMounted(fetchFlows);
 
     return {
@@ -157,12 +173,12 @@ export default {
       loadFlowDetails,
       navigateToAddNewFlow,
       selectedFlow,
+      gotoPageNumber,
+      goToPage,
     };
   },
 };
 </script>
-
-
 
 <style scoped>
 .container {
@@ -299,6 +315,14 @@ main {
 
 .pagination span {
   margin: 0 10px;
+}
+
+.pagination input {
+  width: 50px;
+  margin-left: 10px;
+  padding: 5px;
+  font-size: 1rem;
+  text-align: center;
 }
 .footer {
   margin-top: 20px;

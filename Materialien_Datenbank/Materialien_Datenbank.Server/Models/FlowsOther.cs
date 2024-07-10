@@ -1,7 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace NachhaltigekitMaterialdatenbank.Models
 {
+    [Table("flowsother")]
     public class FlowsOther
     {
+        [Key]
         public string FLOW_uuid { get; set; }
         public string FLOW_name { get; set; }
         public string FLOW_casnumber { get; set; }

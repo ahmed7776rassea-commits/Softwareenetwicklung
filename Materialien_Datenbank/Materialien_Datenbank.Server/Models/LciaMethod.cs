@@ -1,5 +1,9 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 namespace NachhaltigekitMaterialdatenbank.Models
 {
+    [Table("lciamethods")]
     public class LciaMethod
     {
         [Key]
@@ -12,5 +16,6 @@ namespace NachhaltigekitMaterialdatenbank.Models
         public string LCIAMethod_duration { get; set; }
         public string LCIAMethod_year { get; set; }
         public string LCIAMethod_version { get; set; }
+        public ICollection<LciaMethodCf> LciaMethodCfs { get; set; }
     }
 }

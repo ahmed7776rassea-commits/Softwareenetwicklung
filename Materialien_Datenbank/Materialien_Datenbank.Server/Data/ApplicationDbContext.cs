@@ -10,6 +10,7 @@ namespace NachhaltigekitMaterialdatenbank.Data
         public DbSet<LciaMethodCf> LciaMethodsCf { get; set; }
         public DbSet<FlowProperty> FlowProperties { get; set; }
         public DbSet<UnitGroup> UnitGroups { get; set; }
+        public DbSet<FlowsOther> FlowsOther { get; set; } // Hinzufügen dieser Zeile
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -34,11 +35,13 @@ namespace NachhaltigekitMaterialdatenbank.Data
             {
                 entity.HasKey(e => new { e.FLOW_uuid, e.LCIAMethod_uuid_EF31 });
                 entity.HasOne(e => e.Flow)
-                      .WithMany()
-                      .HasForeignKey(e => e.FLOW_uuid);
+                      .WithMany(f => f.LciaMethodCfs)
+                      .HasForeignKey(e => e.FLOW_uuid)
+                      .OnDelete(DeleteBehavior.Cascade);
                 entity.HasOne(e => e.LciaMethod)
-                      .WithMany()
-                      .HasForeignKey(e => e.LCIAMethod_uuid_EF31);
+                      .WithMany(m => m.LciaMethodCfs)
+                      .HasForeignKey(e => e.LCIAMethod_uuid_EF31)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<FlowProperty>(entity =>
@@ -46,7 +49,7 @@ namespace NachhaltigekitMaterialdatenbank.Data
                 entity.HasKey(e => e.UUID);
                 entity.Property(e => e.UUID).IsRequired();
                 entity.HasOne(e => e.UnitGroup)
-                      .WithMany()
+                      .WithMany(ug => ug.FlowProperties)
                       .HasForeignKey(e => e.defaultUnitGroup_cache);
             });
 
