@@ -4,27 +4,29 @@
       <h1>LCIA Werte</h1>
     </header>
     <main class="content">
-      <div class="left-section">
+      <div class="top-section">
         <div class="flow-details" v-if="flow">
           <h2>Flow Details</h2>
-          <p><strong>Name:</strong> {{ flow.floW_name }}</p>
-          <p><strong>CAS Number:</strong> {{ flow.floW_casnumber || 'Not available' }}</p>
-          <p><strong>EC Number:</strong> {{ flow.floW_ecnumber || 'Not available' }}</p>
-          <p><strong>Category 0:</strong> {{ flow.floW_class0 || 'Not available' }}</p>
-          <p><strong>Category 1:</strong> {{ flow.floW_class1 || 'Not available' }}</p>
-          <p><strong>Category 2:</strong> {{ flow.floW_class2 || 'Not available' }}</p>
-          <p><strong>Property:</strong> {{ flow.floW_property || 'Not available' }}</p>
-          <p><strong>Property Unit:</strong> {{ flow.floW_propertyUnit || 'Not available' }}</p>
-          <p><strong>Version:</strong> {{ flow.floW_version || 'Not available' }}</p>
+          <div class="flow-grid">
+            <p><strong>Name:</strong> {{ flow.floW_name }}</p>
+            <p><strong>CAS Number:</strong> {{ flow.floW_casnumber || 'Not available' }}</p>
+            <p><strong>EC Number:</strong> {{ flow.floW_ecnumber || 'Not available' }}</p>
+            <p><strong>Category 0:</strong> {{ flow.floW_class0 || 'Not available' }}</p>
+            <p><strong>Category 1:</strong> {{ flow.floW_class1 || 'Not available' }}</p>
+            <p><strong>Category 2:</strong> {{ flow.floW_class2 || 'Not available' }}</p>
+            <p><strong>Property:</strong> {{ flow.floW_property || 'Not available' }}</p>
+            <p><strong>Property Unit:</strong> {{ flow.floW_propertyUnit || 'Not available' }}</p>
+            <p><strong>Version:</strong> {{ flow.floW_version || 'Not available' }}</p>
+          </div>
         </div>
       </div>
-      <div class="right-section">
+      <div class="bottom-section">
         <div class="lcia-methods" v-if="lciaMethodsCf.length">
           <h2>LCIA Methods</h2>
           <table class="materials-table">
             <thead>
               <tr>
-                <th>Name</th>
+                <th>LCIA Method Name</th>
                 <th>CF</th>
                 <th>Location</th>
                 <th>Derivation</th>
@@ -35,29 +37,47 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="method in lciaMethodsCf" :key="method.LCIAMethod_uuid_EF31">
-                <td>{{ method.LCIAMethod_name || method.LCIAMethod_uuid_EF31 }}</td>
-                <td>{{ method.CF_EF31 }}</td>
-                <td>{{ method.LCIAMethod_location }}</td>
-                <td>{{ method.LCIAMethod_derivation }}</td>
-                <td>{{ method.LCIAMethod_direction }}</td>
-                <td>{{ method.FLOW_class0 }}</td>
-                <td>{{ method.FLOW_class1 }}</td>
-                <td>{{ method.FLOW_class2 }}</td>
+              <tr v-for="method in lciaMethodsCf" :key="method.lciaMethod_uuid_EF31">
+                <td @click="showModal(method.lciaMethod_uuid_EF31)" class="clickable">{{ method.lciaMethod_name }}</td>
+                <td>{{ method.cF_EF31 }}</td>
+                <td>{{ method.lciaMethod_location }}</td>
+                <td>{{ method.lciaMethod_derivation }}</td>
+                <td>{{ method.lciaMethod_direction }}</td>
+                <td>{{ method.floW_class0 }}</td>
+                <td>{{ method.floW_class1 }}</td>
+                <td>{{ method.floW_class2 }}</td>
               </tr>
             </tbody>
           </table>
+          <ChartComponent :data="lciaMethodsCf" />
         </div>
         <div v-else class="no-results">
           <h2>No LCIA Methods found</h2>
         </div>
       </div>
     </main>
-    <footer>
-      <button @click="goHome">Homepage</button>
-      <button @click="compare">Compare</button>
-      <button @click="exportData">Export</button>
+    <footer class="footer">
+      <div class="button-container">
+        <button @click="goHome" class="footer-button">Homepage</button>
+        <button @click="compare" class="footer-button">Compare</button>
+        <button @click="showExportOptions" class="footer-button">Export</button>
+      </div>
     </footer>
+    <MethodsDetailsModal v-if="isModalVisible && selectedLciaMethod" :isVisible="isModalVisible" :lciaMethod="selectedLciaMethod" @close="closeModal" />
+    <div v-if="error" class="error-message">
+      <p>{{ error.message }}</p>
+    </div>
+    <div v-if="isExportModalVisible" class="modal">
+      <div class="modal-content">
+        <span class="close" @click="closeExportModal">&times;</span>
+        <h2 class="modal-title">Export</h2>
+        <p>Select export format:</p>
+        <div class="button-group">
+          <button class="modal-button" @click="exportPDF">PDF</button>
+          <button class="modal-button" @click="exportCSV">CSV</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -65,14 +85,21 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import apiService from '../api/apiService';
+import MethodsDetailsModal from './MethodsDetailsModal.vue';
+import ChartComponent from './ChartComponent.vue';
 
 export default {
   name: 'LciaWerte',
+  components: { MethodsDetailsModal, ChartComponent },
   setup() {
     const route = useRoute();
     const router = useRouter();
     const flow = ref(null);
     const lciaMethodsCf = ref([]);
+    const isModalVisible = ref(false);
+    const selectedLciaMethod = ref(null);
+    const error = ref(null);
+    const isExportModalVisible = ref(false);
 
     onMounted(async () => {
       const flowUuid = route.params.flowUuid;
@@ -84,18 +111,27 @@ export default {
 
         const lciaMethodsCfResponse = await apiService.getLciaMethodsCf(flowUuid);
         lciaMethodsCf.value = lciaMethodsCfResponse.data;
-
-        // Fetch LCIAMethod names if methods are available
-        if (lciaMethodsCf.value.length > 0) {
-          for (let method of lciaMethodsCf.value) {
-            const lciaMethodResponse = await apiService.getLciaMethod(method.LCIAMethod_uuid_EF31);
-            method.LCIAMethod_name = lciaMethodResponse.data.LCIAMethod_name;
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        error.value = err;
       }
     });
+
+    const showModal = async (id) => {
+      try {
+        const response = await apiService.getLciaMethod(id);
+        selectedLciaMethod.value = response.data;
+        isModalVisible.value = true;
+      } catch (err) {
+        console.error('Error fetching LCIA method:', err);
+        error.value = err;
+      }
+    };
+
+    const closeModal = () => {
+      isModalVisible.value = false;
+      selectedLciaMethod.value = null;
+    };
 
     const goHome = () => {
       router.push('/');
@@ -105,16 +141,61 @@ export default {
       alert('Compare functionality to be implemented.');
     };
 
-    const exportData = () => {
-      alert('Export functionality to be implemented.');
+    const showExportOptions = () => {
+      isExportModalVisible.value = true;
+    };
+
+    const closeExportModal = () => {
+      isExportModalVisible.value = false;
+    };
+
+    const exportPDF = async () => {
+      try {
+        const response = await apiService.exportFlowData(flow.value.floW_uuid, 'pdf');
+        const blob = new Blob([response.data], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = `${flow.value.floW_name}.pdf`;
+        link.click();
+      } catch (err) {
+        console.error('Error exporting PDF:', err);
+        error.value = err;
+      } finally {
+        closeExportModal();
+      }
+    };
+
+    const exportCSV = async () => {
+      try {
+        const response = await apiService.exportFlowData(flow.value.floW_uuid, 'csv');
+        const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = `${flow.value.floW_name}.csv`;
+        link.click();
+      } catch (err) {
+        console.error('Error exporting CSV:', err);
+        error.value = err;
+      } finally {
+        closeExportModal();
+      }
     };
 
     return {
       flow,
       lciaMethodsCf,
+      isModalVisible,
+      selectedLciaMethod,
+      showModal,
+      closeModal,
       goHome,
       compare,
-      exportData,
+      showExportOptions,
+      closeExportModal,
+      exportPDF,
+      exportCSV,
+      isExportModalVisible,
+      error,
     };
   },
 };
@@ -153,28 +234,35 @@ header h1 {
 }
 
 main {
-  display: flex;
   width: 100%;
   max-width: 1200px;
 }
 
-.left-section {
-  flex: 1;
-  margin-right: 20px;
+.top-section {
+  margin-bottom: 10px;
 }
 
-.right-section {
-  flex: 2;
+.bottom-section {
+  margin-top: 10px;
 }
 
 .flow-details {
-  padding: 20px;
+  padding: 15px;
   border: 1px solid #ccc;
   border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
 .flow-details h2 {
   margin-top: 0;
+  color: #283593;
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
 }
 
 .materials-table {
@@ -194,10 +282,15 @@ main {
   background-color: #f5f5f5;
 }
 
-.materials-table td.material-name {
+.materials-table td.material-name,
+.materials-table td.clickable {
   word-break: break-word;
   white-space: normal;
   cursor: pointer;
+}
+
+.materials-table td.clickable:hover {
+  text-decoration: underline;
 }
 
 .materials-table tr:hover {
@@ -208,34 +301,132 @@ main {
   text-align: center;
 }
 
-.no-results h2 {
+.no-results p {
   font-size: 1.2rem;
   color: #666;
 }
 
-.loading-indicator {
+.no-results button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  color: white;
+  background-color: #283593;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.no-results button:hover {
+  background-color: #1a237e;
+}
+
+.error-message {
+  color: red;
   text-align: center;
-  font-size: 1.2rem;
-  color: #666;
-}
-
-footer {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
   margin-top: 20px;
 }
 
-button {
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 20px;
+  font-size: 0.9em;
+  color: #777;
+}
+
+.footer .button-container {
+  display: flex;
+}
+
+footer button {
+  margin-left: 10px;
   padding: 10px 20px;
   background-color: #283593;
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
 
-button:hover {
+footer button:hover {
   background-color: #1a237e;
+}
+
+.footer-button {
+  margin-left: 10px;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 80%;
+  max-width: 300px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  position: relative;
+  font-family: Arial, sans-serif;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #aaa;
+}
+
+.modal-title {
+  margin-top: 0;
+  font-size: 1.5rem;
+  color: #007bff;
+  text-align: center;
+}
+
+.button-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin: 5px;
+}
+
+.modal-button:hover {
+  background-color: #0056b3;
+}
+
+.close-button:hover {
+  background-color: #999;
+}
+
+.error-message {
+  color: red;
+  text-align: center;
 }
 </style>

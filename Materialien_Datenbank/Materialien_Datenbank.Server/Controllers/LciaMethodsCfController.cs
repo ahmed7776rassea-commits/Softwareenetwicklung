@@ -26,7 +26,7 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             return await _context.LciaMethodsCf.ToListAsync();
         }
 
-        // GET: api/LciaMethodsCf/ByFlow/5
+        // GET: api/LciaMethodsCf/ByFlow/{flowUuid}
         [HttpGet("ByFlow/{flowUuid}")]
         public async Task<ActionResult<IEnumerable<LciaMethodCf>>> GetLciaMethodsCfByFlow(string flowUuid)
         {
@@ -36,8 +36,6 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             }
 
             var lciaMethodCfs = await _context.LciaMethodsCf
-                .Include(l => l.Flow)
-                .Include(l => l.LciaMethod)
                 .Where(l => l.FLOW_uuid == flowUuid)
                 .ToListAsync();
 
@@ -49,7 +47,7 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             return Ok(lciaMethodCfs);
         }
 
-        // GET: api/LciaMethodsCf/5
+        // GET: api/LciaMethodsCf/{flowUuid}/{lciaMethodUuid}
         [HttpGet("{flowUuid}/{lciaMethodUuid}")]
         public async Task<ActionResult<LciaMethodCf>> GetLciaMethodCf(string flowUuid, string lciaMethodUuid)
         {
@@ -65,7 +63,7 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             return lciaMethodCf;
         }
 
-        // PUT: api/LciaMethodsCf/5
+        // PUT: api/LciaMethodsCf/{flowUuid}/{lciaMethodUuid}
         [HttpPut("{flowUuid}/{lciaMethodUuid}")]
         public async Task<IActionResult> PutLciaMethodCf(string flowUuid, string lciaMethodUuid, LciaMethodCf lciaMethodCf)
         {
@@ -105,7 +103,7 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
             return CreatedAtAction("GetLciaMethodCf", new { flowUuid = lciaMethodCf.FLOW_uuid, lciaMethodUuid = lciaMethodCf.LCIAMethod_uuid_EF31 }, lciaMethodCf);
         }
 
-        // DELETE: api/LciaMethodsCf/5
+        // DELETE: api/LciaMethodsCf/{flowUuid}/{lciaMethodUuid}
         [HttpDelete("{flowUuid}/{lciaMethodUuid}")]
         public async Task<IActionResult> DeleteLciaMethodCf(string flowUuid, string lciaMethodUuid)
         {
