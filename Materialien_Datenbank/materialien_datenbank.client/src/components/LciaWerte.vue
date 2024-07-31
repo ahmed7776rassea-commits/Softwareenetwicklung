@@ -49,7 +49,7 @@
               </tr>
             </tbody>
           </table>
-          <ChartComponent :data="lciaMethodsCf" />
+          <ChartComponent :leftData="lciaMethodsCf" :rightData="[]" />
         </div>
         <div v-else class="no-results">
           <h2>No LCIA Methods found</h2>
@@ -138,7 +138,7 @@ export default {
     };
 
     const compare = () => {
-      alert('Compare functionality to be implemented.');
+      router.push({ name: 'CompareFlows', params: { flowUuid: flow.value.floW_uuid } });
     };
 
     const showExportOptions = () => {
@@ -203,10 +203,10 @@ export default {
 
 <style scoped>
 .container {
-  display: flex;
+    display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 20px;
+  padding: 20px 20px;
   font-family: 'Roboto', sans-serif;
   min-height: 100vh;
   box-sizing: border-box;
@@ -327,8 +327,6 @@ main {
 }
 
 .footer {
-  display: flex;
-  justify-content: flex-end;
   width: 100%;
   max-width: 1200px;
   margin-top: 20px;
@@ -338,10 +336,14 @@ main {
 
 .footer .button-container {
   display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
 }
 
 footer button {
-  margin-left: 10px;
+  margin-bottom: 10px;
   padding: 10px 20px;
   background-color: #283593;
   color: white;
@@ -356,7 +358,7 @@ footer button:hover {
 }
 
 .footer-button {
-  margin-left: 10px;
+  margin-bottom: 10px;
 }
 
 .modal {
@@ -407,11 +409,11 @@ footer button:hover {
 
 .modal-button {
   padding: 10px 20px;
+  font-size: 1rem;
   background-color: #007bff;
   color: white;
   border: none;
   border-radius: 5px;
-  font-size: 1rem;
   cursor: pointer;
   transition: background-color 0.3s ease;
   margin: 5px;
