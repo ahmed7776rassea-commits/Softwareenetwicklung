@@ -97,6 +97,12 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
         [HttpPost]
         public async Task<ActionResult<LciaMethodCf>> PostLciaMethodCf(LciaMethodCf lciaMethodCf)
         {
+            // Ensure FLOW_uuid is not null
+            if (string.IsNullOrEmpty(lciaMethodCf.FLOW_uuid))
+            {
+                return BadRequest("FLOW_uuid cannot be null.");
+            }
+
             _context.LciaMethodsCf.Add(lciaMethodCf);
             await _context.SaveChangesAsync();
 

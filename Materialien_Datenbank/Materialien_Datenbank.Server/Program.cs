@@ -31,7 +31,12 @@ builder.Services.AddCors(options =>
 // Add Swagger services
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "NachhaltigekitMaterialdatenbank", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "NachhaltigekitMaterialdatenbank",
+        Version = "v1",
+        Description = "API for Nachhaltigekit Materialdatenbank"
+    });
 });
 
 var app = builder.Build();
@@ -40,14 +45,23 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
+    // Enable middleware to serve generated Swagger as a JSON endpoint.
+    app.UseSwagger();
+    // Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
+    // specifying the Swagger JSON endpoint.
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "NachhaltigekitMaterialdatenbank v1");
+        c.RoutePrefix = string.Empty; // Serve Swagger UI at the app's root
+    });
 }
 else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-    app.UseHttpsRedirection(); // HTTPS-Umleitung nur in Produktionsumgebung
 }
 
+app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -55,17 +69,6 @@ app.UseRouting();
 app.UseCors("CorsPolicy"); // Add CORS middleware
 
 app.UseAuthorization();
-
-// Enable middleware to serve generated Swagger as a JSON endpoint.
-app.UseSwagger();
-
-// Enable middleware to serve swagger-ui (HTML, JS, CSS, etc.),
-// specifying the Swagger JSON endpoint.
-app.UseSwaggerUI(c =>
-{
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "NachhaltigekitMaterialdatenbank v1");
-    c.RoutePrefix = string.Empty; // Serve Swagger UI at the app's root
-});
 
 app.MapControllers();
 

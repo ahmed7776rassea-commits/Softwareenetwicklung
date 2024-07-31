@@ -6,7 +6,7 @@
     <section class="search-section">
       <input v-model="searchQuery" type="text" class="search-bar" placeholder="Search flows..." @input="filterFlows" list="flow-names" />
       <datalist id="flow-names">
-        <option v-for="flow in flows" :key="flow.FLOW_uuid" :value="flow.FLOW_name" />
+        <option v-for="flow in filteredFlows" :key="flow.FLOW_uuid" :value="flow.FLOW_name" />
       </datalist>
     </section>
     <main>
@@ -90,19 +90,13 @@ export default {
       }
     };
 
-    const isNormalName = (name) => {
-      return /^[a-zA-Z]/.test(name);
-    };
-
     const filteredFlows = computed(() => {
-      const query = searchQuery.value.toLowerCase();
-      const normalFlows = flows.value.filter(flow => isNormalName(flow.FLOW_name));
-      normalFlows.sort((a, b) => a.FLOW_name.localeCompare(b.FLOW_name));
-      const startsWithQuery = normalFlows.filter(flow => flow.FLOW_name.toLowerCase().startsWith(query));
-      const containsQuery = normalFlows.filter(flow =>
-        !flow.FLOW_name.toLowerCase().startsWith(query) && flow.FLOW_name.toLowerCase().includes(query)
+      if (!searchQuery.value) {
+        return flows.value;
+      }
+      return flows.value.filter(flow =>
+        flow.FLOW_name.toLowerCase().startsWith(searchQuery.value.toLowerCase())
       );
-      return [...new Set([...startsWithQuery, ...containsQuery])];
     });
 
     const paginatedFlows = computed(() => {
@@ -114,10 +108,6 @@ export default {
     const totalPages = computed(() => {
       return Math.ceil(filteredFlows.value.length / pageSize);
     });
-
-    const filterFlows = () => {
-      currentPage.value = 1;
-    };
 
     const nextPage = () => {
       if (currentPage.value < totalPages.value) {
@@ -167,7 +157,6 @@ export default {
       filteredFlows,
       paginatedFlows,
       totalPages,
-      filterFlows,
       nextPage,
       prevPage,
       loadFlowDetails,
@@ -185,7 +174,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 20px;
+  padding: 20px 20px;
   font-family: 'Roboto', sans-serif;
   min-height: 100vh;
   box-sizing: border-box;
