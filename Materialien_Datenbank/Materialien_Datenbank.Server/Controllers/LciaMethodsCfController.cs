@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using System.Linq; // Für LINQ-Abfragen wie Where, Any
-using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using System;
 
 namespace NachhaltigekitMaterialdatenbank.Controllers
 {
@@ -13,10 +15,12 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
     public class LciaMethodsCfController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<LciaMethodsCfController> _logger;
 
-        public LciaMethodsCfController(ApplicationDbContext context)
+        public LciaMethodsCfController(ApplicationDbContext context, ILogger<LciaMethodsCfController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // GET: api/LciaMethodsCf
@@ -97,16 +101,45 @@ namespace NachhaltigekitMaterialdatenbank.Controllers
         [HttpPost]
         public async Task<ActionResult<LciaMethodCf>> PostLciaMethodCf(LciaMethodCf lciaMethodCf)
         {
-            // Ensure FLOW_uuid is not null
-            if (string.IsNullOrEmpty(lciaMethodCf.FLOW_uuid))
+            // Ensure FLOW_uuid and LCIAMethod_uuid_EF31 are not null
+            if (string.IsNullOrEmpty(lciaMethodCf.FLOW_uuid) || string.IsNullOrEmpty(lciaMethodCf.LCIAMethod_uuid_EF31))
             {
-                return BadRequest("FLOW_uuid cannot be null.");
+                return BadRequest("FLOW_uuid and LCIAMethod_uuid_EF31 cannot be null.");
             }
 
-            _context.LciaMethodsCf.Add(lciaMethodCf);
-            await _context.SaveChangesAsync();
+            try
+            {
+                // Fetch Flow and LciaMethod entities
+                var flow = await _context.Flows.FindAsync(lciaMethodCf.FLOW_uuid);
+                var lciaMethod = await _context.LciaMethods.FindAsync(lciaMethodCf.LCIAMethod_uuid_EF31);
 
-            return CreatedAtAction("GetLciaMethodCf", new { flowUuid = lciaMethodCf.FLOW_uuid, lciaMethodUuid = lciaMethodCf.LCIAMethod_uuid_EF31 }, lciaMethodCf);
+                if (flow == null)
+                {
+                    return BadRequest("Invalid FLOW_uuid.");
+                }
+
+                if (lciaMethod == null)
+                {
+                    return BadRequest("Invalid LCIAMethod_uuid_EF31.");
+                }
+
+                // Set the FLOW_name and LCIAMethod_name properties
+                lciaMethodCf.FLOW_name = flow.FLOW_name;
+                lciaMethodCf.LCIAMethod_name = lciaMethod.LCIAMethod_name;
+
+                _context.LciaMethodsCf.Add(lciaMethodCf);
+                await _context.SaveChangesAsync();
+
+                return CreatedAtAction("GetLciaMethodCf", new { flowUuid = lciaMethodCf.FLOW_uuid, lciaMethodUuid = lciaMethodCf.LCIAMethod_uuid_EF31 }, lciaMethodCf);
+            }
+            catch (Exception ex)
+            {
+                // Log the detailed error
+                _logger.LogError(ex, "An error occurred while saving the LCIA Method CF");
+
+                // Return a generic error message
+                return StatusCode(500, "An internal server error occurred. Please try again later.");
+            }
         }
 
         // DELETE: api/LciaMethodsCf/{flowUuid}/{lciaMethodUuid}

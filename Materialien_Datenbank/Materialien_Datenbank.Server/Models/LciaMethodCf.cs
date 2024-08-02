@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Newtonsoft.Json;
 
 namespace NachhaltigekitMaterialdatenbank.Models
 {
@@ -24,9 +25,11 @@ namespace NachhaltigekitMaterialdatenbank.Models
 
         // Navigation properties
         [ForeignKey("FLOW_uuid")]
+        [JsonIgnore]
         public Flow Flow { get; set; }
 
         [ForeignKey("LCIAMethod_uuid_EF31")]
+        [JsonIgnore]
         public LciaMethod LciaMethod { get; set; }
     }
 }

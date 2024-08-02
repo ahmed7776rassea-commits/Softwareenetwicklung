@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Newtonsoft.Json;
+
 namespace NachhaltigekitMaterialdatenbank.Models
 {
     [Table("lciamethods")]
@@ -16,6 +18,8 @@ namespace NachhaltigekitMaterialdatenbank.Models
         public string LCIAMethod_duration { get; set; }
         public string LCIAMethod_year { get; set; }
         public string LCIAMethod_version { get; set; }
+
+        [JsonIgnore]
         public ICollection<LciaMethodCf> LciaMethodCfs { get; set; }
     }
 }

@@ -4,7 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json.Serialization;
 using NachhaltigekitMaterialdatenbank.Data;
+using Microsoft.AspNetCore.Mvc.NewtonsoftJson; // Fügen Sie dieses using hinzu
 using System;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,7 +18,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         connectionString,
         new MySqlServerVersion(new Version(10, 5, 9)))); // Version Ihrer MariaDB
 
-builder.Services.AddControllers();
+// Add controllers and configure Newtonsoft.Json
+builder.Services.AddControllers().AddNewtonsoftJson(options =>
+{
+    options.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+});
 
 builder.Services.AddCors(options =>
 {

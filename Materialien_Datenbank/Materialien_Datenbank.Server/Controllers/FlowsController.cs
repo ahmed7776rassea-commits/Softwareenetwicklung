@@ -5,7 +5,7 @@ using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq; // Hinzufügen dieser Direktive
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace NachhaltigekitMaterialdatenbank.Controllers

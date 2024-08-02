@@ -31,9 +31,9 @@
                 <th>Location</th>
                 <th>Derivation</th>
                 <th>Direction</th>
-                <th>Class 0</th>
-                <th>Class 1</th>
-                <th>Class 2</th>
+                <th>Category 0</th>
+                <th>Category 1</th>
+                <th>Category 2</th>
               </tr>
             </thead>
             <tbody>

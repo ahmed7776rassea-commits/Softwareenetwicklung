@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <header>
-      <h1>Add New Flow with LCIA Method CF</h1>
+      <h1>Add New Flow and Method</h1>
     </header>
     <main>
       <form @submit.prevent="confirmSubmit">
@@ -10,12 +10,12 @@
           <h2>Step 1: Flow Details</h2>
           <div class="form-group" v-for="field in flowFields" :key="field.name">
             <label :for="field.name">{{ field.label }}</label>
-            <input type="text" :id="field.name" v-model="flow[field.name]" :required="field.required" 
+            <input type="text" :id="field.name" v-model="flow[field.name]" :required="field.required"
               @invalid="handleInvalid($event)" @input="clearInvalid($event)" />
           </div>
-          <button type="button" @click="nextStep" :disabled="!flow.FLOW_name">Next</button>
+          <button type="button" @click="saveFlow" :disabled="!flow.FLOW_name">Save and next</button>
         </section>
-        
+
         <!-- Step 2: Select LCIA Method -->
         <section v-if="currentStep === 2">
           <h2>Step 2: Select LCIA Method</h2>
@@ -27,8 +27,10 @@
               </option>
             </select>
           </div>
-          <button type="button" @click="previousStep">Previous</button>
-          <button type="button" @click="nextStep" :disabled="!selectedLciaMethod">Next</button>
+          <div class="button-group">
+            <button type="button" @click="previousStep">Previous</button>
+            <button type="button" @click="nextStep" :disabled="!selectedLciaMethod">Next</button>
+          </div>
         </section>
 
         <!-- Step 3: LCIA Method CF Details -->
@@ -39,8 +41,10 @@
             <input type="text" :id="field.name" v-model="lciaMethodCf[field.name]" :required="field.required"
               @invalid="handleInvalid($event)" @input="clearInvalid($event)" />
           </div>
-          <button type="button" @click="previousStep">Previous</button>
-          <button type="submit">Save</button>
+          <div class="button-group">
+            <button type="button" @click="previousStep">Previous</button>
+            <button type="submit">Save</button>
+          </div>
         </section>
       </form>
     </main>
@@ -100,9 +104,9 @@ export default {
       lciaMethodCfFields: [
         { name: 'CF_EF31', label: 'CF EF31', required: true },
         { name: 'LCIAMethod_location', label: 'LCIA Method Location', required: true },
-        { name: 'FLOW_class0', label: 'Flow Class 0', required: true },
-        { name: 'FLOW_class1', label: 'Flow Class 1', required: true },
-        { name: 'FLOW_class2', label: 'Flow Class 2', required: true },
+        { name: 'FLOW_class0', label: 'Category 0', required: true },
+        { name: 'FLOW_class1', label: 'Category 1', required: true },
+        { name: 'FLOW_class2', label: 'Category 2', required: true },
         { name: 'LCIAMethod_derivation', label: 'LCIA Method Derivation', required: true },
         { name: 'LCIAMethod_direction', label: 'LCIA Method Direction', required: true }
       ],
@@ -117,7 +121,8 @@ export default {
       },
       showConfirmation: false,
       showSuccessMessage: false,
-      successMessage: ''
+      successMessage: '',
+      savedFlowUuid: ''
     };
   },
   setup() {
@@ -148,88 +153,97 @@ export default {
     previousStep() {
       this.currentStep--;
     },
+    async saveFlow() {
+      try {
+        const response = await apiService.createFlow(this.flow);
+        console.log('API Response:', response);
+
+        if ((response.status === 200 || response.status === 201) && response.data) {
+          this.savedFlowUuid = response.data.floW_uuid;
+          console.log('Saved FLOW_uuid:', this.savedFlowUuid);
+
+          if (this.savedFlowUuid) {
+            this.successMessage = 'Flow saved successfully!';
+            this.showSuccessMessage = true;
+            setTimeout(() => {
+              this.showSuccessMessage = false;
+              this.nextStep();
+            }, 2000);
+          } else {
+            console.error('FLOW_uuid not found in the response data:', response.data);
+            alert('An error occurred: FLOW_uuid not found in the response data.');
+          }
+        } else {
+          console.error('Unexpected response status or data:', response);
+          alert('An error occurred while saving the flow.');
+        }
+      } catch (error) {
+        console.error('Error saving flow:', error);
+        alert('An error occurred while saving the flow.');
+      }
+    },
     confirmSubmit() {
       this.showConfirmation = true;
     },
     async submitForm() {
       try {
-        if (this.currentStep === 3 && (!this.lciaMethodCf.CF_EF31 || !this.lciaMethodCf.LCIAMethod_location)) {
-          alert('Please fill out all required fields.');
-          this.closeConfirmation();
-          return;
+        // Ensure FLOW_uuid is set
+        if (!this.savedFlowUuid) {
+          throw new Error('FLOW_uuid is not set. Please save the flow first.');
         }
-
-        // First, create the Flow
-        const flowResponse = await apiService.createFlow(this.flow);
-
-        if (flowResponse.status !== 200 && flowResponse.status !== 201) {
-          throw new Error(`Error creating flow: ${flowResponse.statusText}`);
-        }
-
-        const flowData = flowResponse.data;
-        const flowUuid = flowData.FLOW_uuid;
-
-        // Ensure FLOW_uuid is not null
-        if (!flowUuid) {
-          throw new Error('Error: FLOW_uuid is null');
-        }
-
-        // Then, create the LCIA Method CF
-        this.lciaMethodCf.FLOW_uuid = flowUuid;
+        this.lciaMethodCf.FLOW_uuid = this.savedFlowUuid;
         this.lciaMethodCf.LCIAMethod_uuid_EF31 = this.selectedLciaMethod;
 
-        const lciaMethodCfResponse = await apiService.createLciaMethodsCf(this.lciaMethodCf);
+        console.log('Submitting LCIA Method CF:', this.lciaMethodCf);
 
-        if (lciaMethodCfResponse.status !== 200 && lciaMethodCfResponse.status !== 201) {
-          throw new Error(`Error creating LCIA Method CF: ${lciaMethodCfResponse.statusText}`);
+        const response = await apiService.createLciaMethodsCf(this.lciaMethodCf);
+        if (response.status === 200 || response.status === 201) {
+          this.successMessage = 'LCIA Method CF saved successfully!';
+          this.showSuccessMessage = true;
+          setTimeout(() => {
+            this.closeConfirmation();
+          }, 3000);
         }
-
-        this.successMessage = 'The flow and associated LCIA Method CF have been successfully saved.';
-        this.showSuccessMessage = true;
-
-        setTimeout(() => {
-          this.closeConfirmation();
-        }, 3000);
-
-        // Reset form fields
-        this.flow = {
-          FLOW_name: '',
-          FLOW_casnumber: '',
-          FLOW_ecnumber: '',
-          FLOW_class0: '',
-          FLOW_class1: '',
-          FLOW_class2: '',
-          FLOW_property: '',
-          FLOW_propertyUnit: '',
-          FLOW_version: ''
-        };
-
-        this.lciaMethodCf = {
-          CF_EF31: '',
-          LCIAMethod_location: '',
-          FLOW_class0: '',
-          FLOW_class1: '',
-          FLOW_class2: '',
-          LCIAMethod_derivation: '',
-          LCIAMethod_direction: ''
-        };
-        this.selectedLciaMethod = null;
-
       } catch (error) {
-        console.error('Error adding the flow or LCIA Method CF:', error);
-        alert(`An error occurred while saving the flow or LCIA Method CF: ${error.message}`);
-        this.closeConfirmation();
+        console.error('Error saving LCIA Method CF:', error);
+        alert(`An error occurred while saving the LCIA Method CF: ${error.message}`);
       }
     },
     closeConfirmation() {
       this.showConfirmation = false;
       this.showSuccessMessage = false;
+      this.resetForm();
     },
     handleInvalid(event) {
       event.target.setCustomValidity('Please fill out this field.');
     },
     clearInvalid(event) {
       event.target.setCustomValidity('');
+    },
+    resetForm() {
+      this.flow = {
+        FLOW_name: '',
+        FLOW_casnumber: '',
+        FLOW_ecnumber: '',
+        FLOW_class0: '',
+        FLOW_class1: '',
+        FLOW_class2: '',
+        FLOW_property: '',
+        FLOW_propertyUnit: '',
+        FLOW_version: ''
+      };
+
+      this.lciaMethodCf = {
+        CF_EF31: '',
+        LCIAMethod_location: '',
+        FLOW_class0: '',
+        FLOW_class1: '',
+        FLOW_class2: '',
+        LCIAMethod_derivation: '',
+        LCIAMethod_direction: ''
+      };
+      this.selectedLciaMethod = null;
+      this.currentStep = 1;
     }
   }
 };
@@ -292,6 +306,12 @@ section {
   border-radius: 4px;
 }
 
+.button-group, .modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
 button {
   padding: 10px 20px;
   font-size: 1rem;
@@ -344,7 +364,7 @@ button:hover {
 
 .modal-buttons {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   margin-top: 20px;
 }
 
