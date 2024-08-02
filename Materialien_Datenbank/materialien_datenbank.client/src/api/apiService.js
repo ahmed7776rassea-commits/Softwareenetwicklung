@@ -8,7 +8,11 @@ const apiService = {
     return axios.get(`http://localhost:5298/api/flows/${id}`);
   },
   createFlow(flow) {
-    return axios.post('http://localhost:5298/api/flows', flow);
+    return axios.post('http://localhost:5298/api/flows', flow, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
   },
   getLciaMethods() {
     return axios.get('http://localhost:5298/api/LciaMethods');
@@ -19,8 +23,12 @@ const apiService = {
   getLciaMethod(id) {
     return axios.get(`http://localhost:5298/api/LciaMethods/${id}`);
   },
-  createLciaMethodsCf(LciaMethodsCf) {
-    return axios.post('http://localhost:5298/api/LciaMethodsCf', LciaMethodsCf);
+  createLciaMethodsCf(lciaMethodsCf) {
+    return axios.post('http://localhost:5298/api/LciaMethodsCf', lciaMethodsCf, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
   },
   exportFlowData(id, format) {
     return axios.get(`http://localhost:5298/api/export/${id}`, {
