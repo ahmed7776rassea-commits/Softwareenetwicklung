@@ -10,10 +10,14 @@ namespace NachhaltigekitMaterialdatenbank.Data
         public DbSet<LciaMethodCf> LciaMethodsCf { get; set; }
         public DbSet<FlowProperty> FlowProperties { get; set; }
         public DbSet<UnitGroup> UnitGroups { get; set; }
-        public DbSet<FlowsOther> FlowsOther { get; set; } // Hinzufügen dieser Zeile
+        public DbSet<FlowsOther> FlowsOther { get; set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
+        {
+        }
+
+        public ApplicationDbContext()
         {
         }
 
