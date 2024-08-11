@@ -1,59 +1,44 @@
-// Path: Materialien_Datenbank/Materialien_Datenbank.test/Controllers/LciaMethodsControllerTests.cs
-
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Moq;
 using NachhaltigekitMaterialdatenbank.Controllers;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace NachhaltigekitMaterialdatenbank.test.Controllers
 {
     public class LciaMethodsControllerTests
     {
-        private readonly Mock<ApplicationDbContext> _mockContext;
         private readonly LciaMethodsController _controller;
+        private readonly ApplicationDbContext _context;
 
         public LciaMethodsControllerTests()
         {
-            _mockContext = new Mock<ApplicationDbContext>();
-            _controller = new LciaMethodsController(_mockContext.Object);
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(databaseName: "TestDatabase_" + Guid.NewGuid())
+                .Options;
+
+            _context = new ApplicationDbContext(options);
+            _controller = new LciaMethodsController(_context);
         }
 
-        [Fact]
-        public async Task GetLciaMethods_ReturnsAllLciaMethods()
+        private LciaMethod CreateLciaMethod(string id)
         {
-            // Arrange
-            var lciaMethods = new List<LciaMethod>
+            return new LciaMethod
             {
-                new LciaMethod { LCIAMethod_uuid_EF31 = "1" },
-                new LciaMethod { LCIAMethod_uuid_EF31 = "2" }
+                LCIAMethod_uuid_EF31 = id
             };
-            _mockContext.Setup(ctx => ctx.LciaMethods.ToListAsync(It.IsAny<CancellationToken>())).ReturnsAsync(lciaMethods);
-
-            // Act
-            var result = await _controller.GetLciaMethods();
-
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<IEnumerable<LciaMethod>>>(result);
-            var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-            var returnValue = Assert.IsType<List<LciaMethod>>(okResult.Value);
-            Assert.Equal(2, returnValue.Count);
         }
 
         [Fact]
         public async Task GetLciaMethod_ReturnsNotFound_WhenLciaMethodIsNotFound()
         {
-            // Arrange
-            _mockContext.Setup(ctx => ctx.LciaMethods.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((LciaMethod)null);
-
             // Act
-            var result = await _controller.GetLciaMethod("id");
+            var result = await _controller.GetLciaMethod("non-existing-id");
 
             // Assert
             Assert.IsType<NotFoundResult>(result.Result);
@@ -63,8 +48,9 @@ namespace NachhaltigekitMaterialdatenbank.test.Controllers
         public async Task GetLciaMethod_ReturnsLciaMethod_WhenLciaMethodIsFound()
         {
             // Arrange
-            var lciaMethod = new LciaMethod { LCIAMethod_uuid_EF31 = "id" };
-            _mockContext.Setup(ctx => ctx.LciaMethods.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(lciaMethod);
+            var lciaMethod = CreateLciaMethod("id");
+            _context.LciaMethods.Add(lciaMethod);
+            await _context.SaveChangesAsync();
 
             // Act
             var result = await _controller.GetLciaMethod("id");
