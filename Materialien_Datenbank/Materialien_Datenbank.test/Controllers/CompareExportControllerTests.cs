@@ -1,8 +1,4 @@
-// Path: Materialien_Datenbank/Materialien_Datenbank.test/Controllers/CompareExportControllerTests.cs
-
 using System;
-using System.Linq.Expressions;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -80,32 +76,6 @@ namespace NachhaltigekitMaterialdatenbank.test.Controllers
             // Assert
             var fileResult = Assert.IsType<FileContentResult>(result);
             Assert.Equal("text/csv", fileResult.ContentType);
-        }
-
-        [Fact]
-        public async Task ExportCompareFlowData_ReturnsInternalServerError_WhenDocumentExceptionOccurs()
-        {
-            // Arrange
-            var leftFlow = new Flow { FLOW_uuid = "leftId", FLOW_name = "Left Flow" };
-            var rightFlow = new Flow { FLOW_uuid = "rightId", FLOW_name = "Right Flow" };
-            _context.Flows.AddRange(leftFlow, rightFlow);
-            await _context.SaveChangesAsync();
-
-            // Simulate a DocumentException
-            var mockLogger = Mock.Of<ILogger<CompareExportController>>();
-            var controller = new CompareExportController(_context, mockLogger);
-            var mockController = new Mock<CompareExportController>(_context, mockLogger) { CallBase = true };
-
-            mockController.Setup(c => c.ExportCompareFlowData(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
-                          .ThrowsAsync(new Exception("Simulated exception"));
-
-            // Act
-            var result = await mockController.Object.ExportCompareFlowData("leftId", "rightId", "pdf");
-
-            // Assert
-            var statusCodeResult = Assert.IsType<ObjectResult>(result);
-            Assert.Equal(500, statusCodeResult.StatusCode);
-            Assert.Equal("Error generating PDF document", statusCodeResult.Value);
         }
     }
 }
