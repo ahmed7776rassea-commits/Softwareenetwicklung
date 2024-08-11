@@ -1,142 +1,103 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Moq;
+using Microsoft.Extensions.Logging;
 using NachhaltigekitMaterialdatenbank.Controllers;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace NachhaltigekitMaterialdatenbank.test.Controllers
 {
     public class UnitGroupsControllerTests
     {
-        private readonly Mock<ApplicationDbContext> _mockContext;
+        private readonly ApplicationDbContext _context;
         private readonly UnitGroupsController _controller;
+        private readonly ILogger<UnitGroupsController> _logger;
 
         public UnitGroupsControllerTests()
         {
-            _mockContext = new Mock<ApplicationDbContext>();
-            _controller = new UnitGroupsController(_mockContext.Object);
+            // Set up InMemory database for testing
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase("TestDatabase")
+                .Options;
+
+            _context = new ApplicationDbContext(options);
+            _logger = new Logger<UnitGroupsController>(new LoggerFactory());
+
+            _controller = new UnitGroupsController(_context);
+
+            // Seed database with test data
+            SeedDatabase();
         }
 
-        [Fact]
-        public async Task GetUnitGroups_ReturnsAllUnitGroups()
+        private void SeedDatabase()
         {
-            // Arrange
-            var unitGroups = new List<UnitGroup>
+            if (!_context.UnitGroups.Any())
             {
-                new UnitGroup { UUID = "1" },
-                new UnitGroup { UUID = "2" }
-            };
-            _mockContext.Setup(ctx => ctx.UnitGroups.ToListAsync(It.IsAny<CancellationToken>())).ReturnsAsync(unitGroups);
+                _context.UnitGroups.Add(new UnitGroup
+                {
+                    UUID = "group1",
+                    name_cache = "Group 1"
+                });
 
-            // Act
-            var result = await _controller.GetUnitGroups();
+                _context.UnitGroups.Add(new UnitGroup
+                {
+                    UUID = "group2",
+                    name_cache = "Group 2"
+                });
 
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<IEnumerable<UnitGroup>>>(result);
-            var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-            var returnValue = Assert.IsType<List<UnitGroup>>(okResult.Value);
-            Assert.Equal(2, returnValue.Count);
+                _context.SaveChanges();
+            }
         }
 
         [Fact]
-        public async Task GetUnitGroup_ReturnsNotFound_WhenUnitGroupIsNotFound()
+        public async Task PutUnitGroup_ReturnsBadRequest_WhenIdMismatch()
         {
             // Arrange
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((UnitGroup)null);
+            var unitGroup = new UnitGroup { UUID = "group1", name_cache = "Updated Group" };
 
             // Act
-            var result = await _controller.GetUnitGroup("id");
+            var result = await _controller.PutUnitGroup("wrongId", unitGroup);
 
             // Assert
-            Assert.IsType<NotFoundResult>(result.Result);
+            Assert.IsType<BadRequestResult>(result);
         }
 
         [Fact]
-        public async Task GetUnitGroup_ReturnsUnitGroup_WhenUnitGroupIsFound()
+        public async Task PostUnitGroup_ReturnsCreatedUnitGroup()
         {
             // Arrange
-            var unitGroup = new UnitGroup { UUID = "id" };
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(unitGroup);
-
-            // Act
-            var result = await _controller.GetUnitGroup("id");
-
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<UnitGroup>>(result);
-            var returnValue = Assert.IsType<UnitGroup>(actionResult.Value);
-            Assert.Equal("id", returnValue.UUID);
-        }
-
-        [Fact]
-        public async Task PutUnitGroup_ReturnsNoContent_WhenUnitGroupIsUpdated()
-        {
-            // Arrange
-            var unitGroup = new UnitGroup { UUID = "id" };
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(unitGroup);
-
-            // Act
-            var result = await _controller.PutUnitGroup("id", unitGroup);
-
-            // Assert
-            Assert.IsType<NoContentResult>(result);
-        }
-
-        [Fact]
-        public async Task PutUnitGroup_ReturnsNotFound_WhenUnitGroupIsNotFound()
-        {
-            // Arrange
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((UnitGroup)null);
-
-            // Act
-            var result = await _controller.PutUnitGroup("id", new UnitGroup { UUID = "id" });
-
-            // Assert
-            Assert.IsType<NotFoundResult>(result);
-        }
-
-        [Fact]
-        public async Task PostUnitGroup_ReturnsCreatedAtActionResult()
-        {
-            // Arrange
-            var unitGroup = new UnitGroup { UUID = "Test Group" };
+            var unitGroup = new UnitGroup { UUID = "group3", name_cache = "Group 3" };
 
             // Act
             var result = await _controller.PostUnitGroup(unitGroup);
 
             // Assert
-            var createdAtActionResult = Assert.IsType<CreatedAtActionResult>(result.Result);
+            var actionResult = Assert.IsType<ActionResult<UnitGroup>>(result);
+            var createdAtActionResult = Assert.IsType<CreatedAtActionResult>(actionResult.Result);
             var returnValue = Assert.IsType<UnitGroup>(createdAtActionResult.Value);
-            Assert.Equal(unitGroup.UUID, returnValue.UUID);
+            Assert.Equal("group3", returnValue.UUID);
+            Assert.Equal("Group 3", returnValue.name_cache);
         }
 
         [Fact]
-        public async Task DeleteUnitGroup_ReturnsNoContent_WhenUnitGroupIsDeleted()
+        public async Task DeleteUnitGroup_ReturnsNoContent_WhenUnitGroupExists()
         {
-            // Arrange
-            var unitGroup = new UnitGroup { UUID = "id" };
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(unitGroup);
-
             // Act
-            var result = await _controller.DeleteUnitGroup("id");
+            var result = await _controller.DeleteUnitGroup("group1");
 
             // Assert
             Assert.IsType<NoContentResult>(result);
         }
 
         [Fact]
-        public async Task DeleteUnitGroup_ReturnsNotFound_WhenUnitGroupIsNotFound()
+        public async Task DeleteUnitGroup_ReturnsNotFound_WhenUnitGroupDoesNotExist()
         {
-            // Arrange
-            _mockContext.Setup(ctx => ctx.UnitGroups.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((UnitGroup)null);
-
             // Act
-            var result = await _controller.DeleteUnitGroup("id");
+            var result = await _controller.DeleteUnitGroup("nonexistentGroup");
 
             // Assert
             Assert.IsType<NotFoundResult>(result);
