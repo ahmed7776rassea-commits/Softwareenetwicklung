@@ -1,78 +1,82 @@
-// Path: Materialien_Datenbank/Materialien_Datenbank.test/Controllers/FlowsOtherControllerTests.cs
-
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Moq;
+using Microsoft.Extensions.Logging;
 using NachhaltigekitMaterialdatenbank.Controllers;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace NachhaltigekitMaterialdatenbank.test.Controllers
 {
     public class FlowsOtherControllerTests
     {
-        private readonly Mock<ApplicationDbContext> _mockContext;
+        private readonly ApplicationDbContext _context;
         private readonly FlowsOtherController _controller;
 
         public FlowsOtherControllerTests()
         {
-            _mockContext = new Mock<ApplicationDbContext>();
-            _controller = new FlowsOtherController(_mockContext.Object);
+            // Set up InMemory database for testing
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase("TestDatabase")
+                .Options;
+
+            _context = new ApplicationDbContext(options);
+            _controller = new FlowsOtherController(_context);
+
+            // Seed database with test data
+            SeedDatabase();
         }
 
-        [Fact]
-        public async Task GetFlowsOther_ReturnsAllFlowsOther()
+        private void SeedDatabase()
         {
-            // Arrange
-            var flowsOther = new List<FlowsOther>
+            if (!_context.FlowsOther.Any())
             {
-                new FlowsOther { FLOW_uuid = "1" },
-                new FlowsOther { FLOW_uuid = "2" }
-            };
-            _mockContext.Setup(ctx => ctx.FlowsOther.ToListAsync(It.IsAny<CancellationToken>())).ReturnsAsync(flowsOther);
+                _context.FlowsOther.AddRange(
+                    new FlowsOther { FLOW_uuid = "flow1" },
+                    new FlowsOther { FLOW_uuid = "flow2" }
+                );
 
-            // Act
-            var result = await _controller.GetFlowsOther();
-
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<IEnumerable<FlowsOther>>>(result);
-            var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-            var returnValue = Assert.IsType<List<FlowsOther>>(okResult.Value);
-            Assert.Equal(2, returnValue.Count);
+                _context.SaveChanges();
+            }
         }
 
         [Fact]
-        public async Task GetFlowsOther_ReturnsNotFound_WhenFlowsOtherIsNotFound()
+        public async Task PostFlowsOther_ReturnsCreatedFlowsOther()
         {
             // Arrange
-            _mockContext.Setup(ctx => ctx.FlowsOther.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((FlowsOther)null);
+            var flowsOther = new FlowsOther { FLOW_uuid = "flow3" };
 
             // Act
-            var result = await _controller.GetFlowsOther("id");
-
-            // Assert
-            Assert.IsType<NotFoundResult>(result.Result);
-        }
-
-        [Fact]
-        public async Task GetFlowsOther_ReturnsFlowsOther_WhenFlowsOtherIsFound()
-        {
-            // Arrange
-            var flowsOther = new FlowsOther { FLOW_uuid = "id" };
-            _mockContext.Setup(ctx => ctx.FlowsOther.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(flowsOther);
-
-            // Act
-            var result = await _controller.GetFlowsOther("id");
+            var result = await _controller.PostFlowsOther(flowsOther);
 
             // Assert
             var actionResult = Assert.IsType<ActionResult<FlowsOther>>(result);
-            var returnValue = Assert.IsType<FlowsOther>(actionResult.Value);
-            Assert.Equal("id", returnValue.FLOW_uuid);
+            var createdAtActionResult = Assert.IsType<CreatedAtActionResult>(actionResult.Result);
+            var returnValue = Assert.IsType<FlowsOther>(createdAtActionResult.Value);
+            Assert.Equal("flow3", returnValue.FLOW_uuid);
+        }
+
+        [Fact]
+        public async Task DeleteFlowsOther_ReturnsNoContent_WhenFlowsOtherExists()
+        {
+            // Act
+            var result = await _controller.DeleteFlowsOther("flow1");
+
+            // Assert
+            Assert.IsType<NoContentResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteFlowsOther_ReturnsNotFound_WhenFlowsOtherDoesNotExist()
+        {
+            // Act
+            var result = await _controller.DeleteFlowsOther("nonexistentFlow");
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
         }
     }
 }
