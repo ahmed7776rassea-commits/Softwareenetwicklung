@@ -1,78 +1,122 @@
-// Path: Materialien_Datenbank/Materialien_Datenbank.test/Controllers/FlowPropertiesControllerTests.cs
-
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Moq;
 using NachhaltigekitMaterialdatenbank.Controllers;
 using NachhaltigekitMaterialdatenbank.Data;
 using NachhaltigekitMaterialdatenbank.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
-namespace NachhaltigekitMaterialdatenbank.test.Controllers
+public class FlowPropertiesControllerTests
 {
-    public class FlowPropertiesControllerTests
+    private readonly FlowPropertiesController _controller;
+    private readonly ApplicationDbContext _context;
+
+    public FlowPropertiesControllerTests()
     {
-        private readonly Mock<ApplicationDbContext> _mockContext;
-        private readonly FlowPropertiesController _controller;
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(databaseName: "TestDatabase_" + Guid.NewGuid())
+            .Options;
 
-        public FlowPropertiesControllerTests()
+        _context = new ApplicationDbContext(options);
+        _controller = new FlowPropertiesController(_context);
+    }
+
+    private FlowProperty CreateFlowProperty(string id)
+    {
+        return new FlowProperty
         {
-            _mockContext = new Mock<ApplicationDbContext>();
-            _controller = new FlowPropertiesController(_mockContext.Object);
-        }
+            UUID = id,
+            // Weitere Eigenschaften hinzufügen, wenn nötig
+        };
+    }
 
-        [Fact]
-        public async Task GetFlowProperties_ReturnsAllFlowProperties()
+    [Fact]
+    public async Task GetFlowProperties_ReturnsAllFlowProperties()
+    {
+        var flowProperties = new List<FlowProperty>
         {
-            // Arrange
-            var flowProperties = new List<FlowProperty>
-            {
-                new FlowProperty { UUID = "1" },
-                new FlowProperty { UUID = "2" }
-            };
-            _mockContext.Setup(ctx => ctx.FlowProperties.ToListAsync(It.IsAny<CancellationToken>())).ReturnsAsync(flowProperties);
+            CreateFlowProperty("1"),
+            CreateFlowProperty("2"),
+            CreateFlowProperty("3")
+        };
 
-            // Act
-            var result = await _controller.GetFlowProperties();
+        _context.FlowProperties.AddRange(flowProperties);
+        await _context.SaveChangesAsync();
 
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<IEnumerable<FlowProperty>>>(result);
-            var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-            var returnValue = Assert.IsType<List<FlowProperty>>(okResult.Value);
-            Assert.Equal(2, returnValue.Count);
-        }
+        var result = await _controller.GetFlowProperties();
 
-        [Fact]
-        public async Task GetFlowProperty_ReturnsNotFound_WhenFlowPropertyIsNotFound()
-        {
-            // Arrange
-            _mockContext.Setup(ctx => ctx.FlowProperties.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync((FlowProperty)null);
+        var actionResult = Assert.IsType<ActionResult<IEnumerable<FlowProperty>>>(result);
+        var model = Assert.IsAssignableFrom<IEnumerable<FlowProperty>>(actionResult.Value);
+        Assert.Equal(3, model.Count());
+    }
 
-            // Act
-            var result = await _controller.GetFlowProperty("id");
+    [Fact]
+    public async Task GetFlowProperty_ReturnsFlowProperty()
+    {
+        var flowProperty = CreateFlowProperty("1");
+        _context.FlowProperties.Add(flowProperty);
+        await _context.SaveChangesAsync();
 
-            // Assert
-            Assert.IsType<NotFoundResult>(result.Result);
-        }
+        var result = await _controller.GetFlowProperty("1");
 
-        [Fact]
-        public async Task GetFlowProperty_ReturnsFlowProperty_WhenFlowPropertyIsFound()
-        {
-            // Arrange
-            var flowProperty = new FlowProperty { UUID = "id" };
-            _mockContext.Setup(ctx => ctx.FlowProperties.FindAsync("id", It.IsAny<CancellationToken>())).ReturnsAsync(flowProperty);
+        var actionResult = Assert.IsType<ActionResult<FlowProperty>>(result);
+        var model = Assert.IsType<FlowProperty>(actionResult.Value);
+        Assert.Equal("1", model.UUID);
+    }
 
-            // Act
-            var result = await _controller.GetFlowProperty("id");
+    [Fact]
+    public async Task GetFlowProperty_ReturnsNotFound_WhenFlowPropertyNotExists()
+    {
+        var result = await _controller.GetFlowProperty("non-existing-id");
 
-            // Assert
-            var actionResult = Assert.IsType<ActionResult<FlowProperty>>(result);
-            var returnValue = Assert.IsType<FlowProperty>(actionResult.Value);
-            Assert.Equal("id", returnValue.UUID);
-        }
+        Assert.IsType<NotFoundResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task PostFlowProperty_CreatesFlowProperty()
+    {
+        var flowProperty = CreateFlowProperty("1");
+
+        var result = await _controller.PostFlowProperty(flowProperty);
+
+        var actionResult = Assert.IsType<ActionResult<FlowProperty>>(result);
+        var createdAtActionResult = Assert.IsType<CreatedAtActionResult>(actionResult.Result);
+        var model = Assert.IsType<FlowProperty>(createdAtActionResult.Value);
+        Assert.Equal("1", model.UUID);
+    }
+
+    [Fact]
+    public async Task PutFlowProperty_ReturnsBadRequest_WhenIdMismatch()
+    {
+        var flowProperty = CreateFlowProperty("1");
+
+        var result = await _controller.PutFlowProperty("2", flowProperty);
+
+        Assert.IsType<BadRequestResult>(result);
+    }
+
+    [Fact]
+    public async Task DeleteFlowProperty_DeletesFlowProperty()
+    {
+        var flowProperty = CreateFlowProperty("1");
+        _context.FlowProperties.Add(flowProperty);
+        await _context.SaveChangesAsync();
+
+        var result = await _controller.DeleteFlowProperty("1");
+
+        Assert.IsType<NoContentResult>(result);
+        var dbFlowProperty = await _context.FlowProperties.FindAsync("1");
+        Assert.Null(dbFlowProperty);
+    }
+
+    [Fact]
+    public async Task DeleteFlowProperty_ReturnsNotFound_WhenFlowPropertyNotExists()
+    {
+        var result = await _controller.DeleteFlowProperty("non-existing-id");
+
+        Assert.IsType<NotFoundResult>(result);
     }
 }
